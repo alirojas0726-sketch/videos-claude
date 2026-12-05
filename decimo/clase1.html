@@ -257,11 +257,11 @@ const LAMINAS = [
   { pag:"Lámina 2 de 8", titulo:"Lámina 2 · Las razones trigonométricas", base:tri({x:250, y:560, w:300, h:230}, {a:"a", b:"b", c:"c", t:"θ", al:"α", be:"90°"}), items:[
       T("opuesto", 105, 455, 26, GREEN), T("adyacente", 340, 642, 26, BLUE), T("hipotenusa", 446, 427, 26),
       T("Para el ángulo θ:", 720, 210, 36, RED),
-      EQ(["sin θ = ", {n:"opuesto", d:"hipotenusa"}, " = ", {n:"b", d:"c"}], 720, 340, 42, GREEN),
+      EQ(["sen θ = ", {n:"opuesto", d:"hipotenusa"}, " = ", {n:"b", d:"c"}], 720, 340, 42, GREEN),
       EQ(["cos θ = ", {n:"adyacente", d:"hipotenusa"}, " = ", {n:"a", d:"c"}], 720, 500, 42, BLUE),
       EQ(["tan θ = ", {n:"opuesto", d:"adyacente"}, " = ", {n:"b", d:"a"}], 720, 660, 42, ORANGE),
-      T("En la calculadora: sin, cos y tan", 720, 780, 30, GREY)],
-    say:"Lámina dos. Las razones trigonométricas comparan dos lados del triángulo. Párate en el ángulo teta: el lado que tiene al frente, be, es el cateto opuesto; el lado que lo toca, a, es el cateto adyacente; y ce es la hipotenusa. Seno de teta es opuesto sobre hipotenusa: be sobre ce. Coseno de teta es adyacente sobre hipotenusa: a sobre ce. Y tangente de teta es opuesto sobre adyacente: be sobre a. En la calculadora aparecen como sin, cos y tan." },
+      T("En la calculadora, la tecla de sen dice sin", 720, 780, 30, GREY)],
+    say:"Lámina dos. Las razones trigonométricas comparan dos lados del triángulo. Párate en el ángulo teta: el lado que tiene al frente, be, es el cateto opuesto; el lado que lo toca, a, es el cateto adyacente; y ce es la hipotenusa. Seno de teta es opuesto sobre hipotenusa: be sobre ce. Coseno de teta es adyacente sobre hipotenusa: a sobre ce. Y tangente de teta es opuesto sobre adyacente: be sobre a. En la calculadora, la tecla del seno dice sin." },
 
   { pag:"Lámina 3 de 8", titulo:"Lámina 3 · Ejemplo 1: pasos 1 y 2", items:[
       ...tri(O1, {a:"a", b:"b", c:"c = 10 cm", t:"θ = 30°", al:"α", be:"90°"}),
@@ -289,8 +289,8 @@ const LAMINAS = [
     items:[
       T("Paso 5: la perdedora, LADOS", 720, 200, 36, GREY),
       T("b es el opuesto a θ, y tengo c:", 720, 270, 34),
-      EQ(["sin θ = ", {n:"b", d:"c"}, "   →   b = c · sin θ"], 720, 360, 40, GREEN),
-      T("b = 10 · sin 30° = 10 · 0,5 = 5 cm", 720, 450, 36, GREEN),
+      EQ(["sen θ = ", {n:"b", d:"c"}, "   →   b = c · sen θ"], 720, 360, 40, GREEN),
+      T("b = 10 · sen 30° = 10 · 0,5 = 5 cm", 720, 450, 36, GREEN),
       rot(O1, "b", "b = 5 cm"),
       T("a es el adyacente a θ, y tengo c:", 720, 550, 34),
       EQ(["cos θ = ", {n:"a", d:"c"}, "   →   a = c · cos θ"], 720, 640, 40, BLUE),
@@ -318,8 +318,8 @@ const LAMINAS = [
     items:[
       T("Paso 5: la perdedora, ÁNGULOS", 720, 200, 36, GREY),
       T("TIP: funciones inversas", 720, 270, 34),
-      EQ(["sin θ = ", {n:"b", d:"c"}, " = ", {n:"5", d:"13"}], 720, 370, 40, RED),
-      EQ(["θ = sin⁻¹ (", {n:"5", d:"13"}, ") = 22,6°"], 720, 500, 42, RED),
+      EQ(["sen θ = ", {n:"b", d:"c"}, " = ", {n:"5", d:"13"}], 720, 370, 40, RED),
+      EQ(["θ = sen⁻¹ (", {n:"5", d:"13"}, ") = 22,6°"], 720, 500, 42, RED),
       T("Calculadora:  SHIFT  sin  ( 5 ÷ 13 )  =", 720, 600, 30, GREY),
       rot(O1, "t", "θ = 22,6°"),
       T("α = 90° − θ = 90° − 22,6° = 67,4°", 720, 710, 36, ORANGE),
@@ -334,7 +334,7 @@ const LAMINAS = [
     resp:[
       T("Gana ÁNGULOS (2 contra 1)", 700, 230, 36, GREEN),
       T("α = 90° − 40° = 50°", 700, 320, 40, ORANGE),
-      T("b = 20 · sin 40° = 12,86 cm", 700, 430, 40, GREEN),
+      T("b = 20 · sen 40° = 12,86 cm", 700, 430, 40, GREEN),
       T("a = 20 · cos 40° = 15,32 cm", 700, 540, 40, BLUE)],
     say:"Lámina ocho. Ahora tú. La hipotenusa mide veinte centímetros y el ángulo teta mide cuarenta grados. Resuelve el triángulo en tu cuaderno con los cinco pasos: letras, tabla, columna ganadora, datos de la ganadora y datos de la perdedora. Halla alfa, el lado be y el lado a. Cuando termines, toca el botón Ver la respuesta.",
     sayResp:"Revisemos. En la tabla gana la columna de los ángulos, dos contra uno. Alfa es noventa menos cuarenta: cincuenta grados. El lado be es veinte por seno de cuarenta: doce coma ochenta y seis centímetros. Y el lado a es veinte por coseno de cuarenta: quince coma treinta y dos centímetros. ¿Te dio igual? ¡Muy bien!" }
@@ -342,11 +342,11 @@ const LAMINAS = [
 const DUDAS = [
   { q:"¿Cómo sé cuál es el opuesto y cuál el adyacente?", a:"Párate en el ángulo: el lado que queda al frente es el opuesto; el que lo toca (y no es la hipotenusa) es el adyacente. Para θ: opuesto = b, adyacente = a.", say:"Párate en el ángulo: el lado que queda al frente es el opuesto; el que lo toca, y no es la hipotenusa, es el adyacente. Para teta, el opuesto es be y el adyacente es a." },
   { q:"¿Por qué β siempre se cuenta en la tabla?", a:"Porque en un triángulo rectángulo siempre hay un ángulo de 90°. Ese dato ya lo tienes.", say:"Porque en un triángulo rectángulo siempre hay un ángulo de noventa grados. Ese dato ya lo tienes." },
-  { q:"¿Cuándo uso sin, cos o tan?", a:"Mira qué dos lados entran: opuesto e hipotenusa, sin; adyacente e hipotenusa, cos; opuesto y adyacente, tan.", say:"Mira qué dos lados entran. Opuesto e hipotenusa: seno. Adyacente e hipotenusa: coseno. Opuesto y adyacente: tangente." },
+  { q:"¿Cuándo uso sen, cos o tan?", a:"Mira qué dos lados entran: opuesto e hipotenusa, sen; adyacente e hipotenusa, cos; opuesto y adyacente, tan.", say:"Mira qué dos lados entran. Opuesto e hipotenusa: seno. Adyacente e hipotenusa: coseno. Opuesto y adyacente: tangente." },
   { q:"¿Cuándo uso Pitágoras?", a:"Cuando conoces dos lados y te falta el tercero.", say:"Cuando conoces dos lados y te falta el tercero." },
-  { q:"¿Qué es sin⁻¹ y dónde está en la calculadora?", a:"Es el seno inverso: sirve para hallar el ángulo. Se oprime SHIFT y luego sin.", say:"Es el seno inverso: sirve para hallar el ángulo. Se oprime la tecla shift y luego sin." },
+  { q:"¿Qué es sen⁻¹ y dónde está en la calculadora?", a:"Es el seno inverso: sirve para hallar el ángulo. Se oprime SHIFT y luego la tecla sin.", say:"Es el seno inverso: sirve para hallar el ángulo. Se oprime la tecla shift y luego sin." },
   { q:"La calculadora me da otro resultado", a:"Revisa que esté en grados: en la pantalla debe aparecer una D pequeña (DEG).", say:"Revisa que la calculadora esté en grados: en la pantalla debe aparecer una de pequeña." },
-  { q:"¿sin y sen son lo mismo?", a:"Sí. En español se escribe sen; en la calculadora aparece sin.", say:"Sí. En español se escribe sen, y en la calculadora aparece sin." }
+  { q:"¿sen y sin son lo mismo?", a:"Sí. Nosotros escribimos sen; en la calculadora la tecla dice sin.", say:"Sí. En español se escribe sen, y en la calculadora aparece sin." }
 ];
 
 /* =================== Tablero y mini profe =================== */
