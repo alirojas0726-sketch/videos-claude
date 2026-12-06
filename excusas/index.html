@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excusas · Prototipo</title>
+<meta name="theme-color" content="#0f1730">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f4f5f7;color:#1f2430;font-size:16px}
+header{background:#0f1730;color:#fff;padding:16px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;font-size:13px;opacity:.85}
+.aviso{background:#fff3c4;color:#5c4400;font-size:13px;padding:8px 16px;text-align:center}
+main{max-width:560px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid #c9ced8;border-radius:8px;background:#fff}
+textarea{min-height:76px;resize:vertical}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:13px 16px;cursor:pointer;min-height:48px}
+.pri{background:#0f1730;color:#fff;width:100%}
+.sec{background:#e8eaf0;color:#0f1730}
+.ok{background:#2e9b52;color:#fff}
+.no{background:#d93025;color:#fff}
+.grande{display:block;width:100%;text-align:left;background:#fff;color:#0f1730;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:10px;padding:18px 16px;font-size:17px}
+.grande small{display:block;font-weight:400;color:#5b6272;font-size:13px;margin-top:3px}
+.fila{display:flex;gap:10px;margin-top:12px}
+.fila button{flex:1}
+canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;background:#fff;touch-action:none;display:block}
+.pista{font-size:13px;color:#5b6272;margin-top:4px}
+.err{color:#b3261e;font-size:14px;margin-top:10px;min-height:18px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.pendiente{background:#fff3c4;color:#5c4400}
+.aprobada{background:#dff3e5;color:#17602f}
+.noaprobada{background:#fde7e5;color:#8c1d14}
+.dato{font-size:14px;margin:3px 0}
+.dato b{color:#444}
+.firma{max-width:220px;border:1px solid #ddd;border-radius:6px;margin-top:6px;background:#fff;display:block}
+.codigo{font-size:34px;font-weight:800;letter-spacing:2px;text-align:center;margin:10px 0;color:#0f1730}
+.volver{background:none;color:#0f1730;padding:8px 0;min-height:0;font-weight:600}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+.check input{width:22px;height:22px}
+.vista{display:none}
+.vista.on{display:block}
+</style>
+</head>
+<body>
+<header><h1>Excusas de inasistencia</h1><p>Formato PAC-FO-20 · versión digital</p></header>
+<div class="aviso">PROTOTIPO de demostración. No escriba datos reales.</div>
+<main>
+
+<section class="vista on" id="v-inicio">
+  <button class="grande" data-ir="acudiente">Soy acudiente<small>Presentar la excusa de un estudiante</small></button>
+  <button class="grande" data-ir="consulta">Consultar una excusa<small>Ver si ya fue aprobada, con el código</small></button>
+  <button class="grande" data-ir="coord">Soy coordinador<small>Dar el visto bueno a las excusas</small></button>
+  <button class="grande" data-ir="doc">Soy docente<small>Ver las excusas aprobadas por curso</small></button>
+</section>
+
+<section class="vista" id="v-acudiente">
+  <button class="volver" data-ir="inicio">‹ Volver</button>
+  <div class="card">
+    <h2>Presentar excusa</h2>
+    <label for="a-acudiente">Nombre del acudiente</label><input id="a-acudiente" autocomplete="name">
+    <label for="a-cc">Cédula del acudiente</label><input id="a-cc" inputmode="numeric">
+    <label for="a-estudiante">Nombre del estudiante</label><input id="a-estudiante">
+    <label for="a-grado">Grado</label>
+    <select id="a-grado"><option value="">Seleccione…</option><option>10-1</option><option>10-2</option><option>11-1</option></select>
+    <label for="a-dias">Día o días de la ausencia</label><input id="a-dias" placeholder="Ejemplo: 3 y 4 de marzo de 2027">
+    <label for="a-motivo">Motivo de la ausencia</label><textarea id="a-motivo"></textarea>
+    <div class="check"><input type="checkbox" id="a-cert"><label for="a-cert" style="margin:0;font-weight:400">Anexa certificación médica</label></div>
+    <p class="pista">El estudiante se compromete a actualizarse en los temas estudiados y a presentar los trabajos y evaluaciones que se hayan efectuado durante su ausencia.</p>
+    <label>Firma del acudiente</label>
+    <canvas id="lienzo" width="640" height="220"></canvas>
+    <div class="pista">Firme con el dedo dentro del recuadro. <button class="volver" id="borrar" type="button">Borrar firma</button></div>
+    <div class="err" id="a-err"></div>
+    <button class="pri" id="a-enviar">Enviar excusa</button>
+  </div>
+</section>
+
+<section class="vista" id="v-enviada">
+  <div class="card">
+    <h2>Excusa enviada</h2>
+    <p>Quedó pendiente del visto bueno de coordinación. Guarde este código para consultarla:</p>
+    <div class="codigo" id="e-codigo"></div>
+    <button class="pri" data-ir="inicio">Terminar</button>
+  </div>
+</section>
+
+<section class="vista" id="v-consulta">
+  <button class="volver" data-ir="inicio">‹ Volver</button>
+  <div class="card">
+    <h2>Consultar una excusa</h2>
+    <label for="c-id">Código</label><input id="c-id" placeholder="EX-1234" autocapitalize="characters">
+    <div class="err" id="c-err"></div>
+    <button class="pri" id="c-buscar">Consultar</button>
+  </div>
+  <div id="c-res"></div>
+</section>
+
+<section class="vista" id="v-coord">
+  <button class="volver" data-ir="inicio">‹ Volver</button>
+  <div class="card" id="k-login">
+    <h2>Coordinación</h2>
+    <label for="k-clave">Clave</label><input id="k-clave" type="password" inputmode="numeric">
+    <div class="err" id="k-err"></div>
+    <button class="pri" id="k-entrar">Entrar</button>
+  </div>
+  <div id="k-lista"></div>
+</section>
+
+<section class="vista" id="v-doc">
+  <button class="volver" data-ir="inicio">‹ Volver</button>
+  <div class="card">
+    <h2>Excusas aprobadas</h2>
+    <label for="d-clave">Clave de docentes</label><input id="d-clave" type="password" inputmode="numeric">
+    <label for="d-grado">Curso</label>
+    <select id="d-grado"><option value="">Todos</option><option>10-1</option><option>10-2</option><option>11-1</option></select>
+    <div class="err" id="d-err"></div>
+    <button class="pri" id="d-ver">Ver excusas</button>
+  </div>
+  <div id="d-lista"></div>
+</section>
+
+</main>
+<script>
+const API = 'https://blissful-zinnia-109007.hostingersite.com/webhook/excusas';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(datos) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(datos) });
+  if (!r.ok) throw new Error('sin respuesta');
+  return r.json();
+}
+function ir(v) { document.querySelectorAll('.vista').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); window.scrollTo(0, 0); if (v === 'acudiente') ajustar(); }
+document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => ir(b.dataset.ir)));
+const fecha = t => t ? new Date(t).toLocaleString('es-CO', { timeZone: 'America/Bogota', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+const chip = e => '<span class="chip ' + e.replace(' ', '') + '">' + (e === 'aprobada' ? 'Aprobada por coordinación' : e === 'no aprobada' ? 'No aprobada' : 'Pendiente de visto bueno') + '</span>';
+
+/* Firma */
+const lz = $('lienzo'), cx = lz.getContext('2d'); let pintando = false, firmado = false;
+function ajustar() { cx.lineWidth = 3; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#0f1730'; }
+function pos(ev) { const r = lz.getBoundingClientRect(); return [(ev.clientX - r.left) * lz.width / r.width, (ev.clientY - r.top) * lz.height / r.height]; }
+lz.addEventListener('pointerdown', ev => { pintando = true; lz.setPointerCapture(ev.pointerId); const [x, y] = pos(ev); cx.beginPath(); cx.moveTo(x, y); ev.preventDefault(); });
+lz.addEventListener('pointermove', ev => { if (!pintando) return; const [x, y] = pos(ev); cx.lineTo(x, y); cx.stroke(); firmado = true; ev.preventDefault(); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(n => lz.addEventListener(n, () => { pintando = false; }));
+$('borrar').addEventListener('click', () => { cx.clearRect(0, 0, lz.width, lz.height); firmado = false; });
+
+/* Acudiente */
+$('a-enviar').addEventListener('click', async () => {
+  const d = { accion: 'crear', acudiente: $('a-acudiente').value, cc: $('a-cc').value, estudiante: $('a-estudiante').value, grado: $('a-grado').value, dias: $('a-dias').value, motivo: $('a-motivo').value, cert: $('a-cert').checked };
+  const err = $('a-err'); err.textContent = '';
+  if (!d.acudiente.trim() || !d.cc.trim() || !d.estudiante.trim() || !d.grado || !d.dias.trim() || !d.motivo.trim()) { err.textContent = 'Complete todos los campos.'; return; }
+  if (!firmado) { err.textContent = 'Falta la firma del acudiente.'; return; }
+  d.firma = lz.toDataURL('image/png');
+  const b = $('a-enviar'); b.disabled = true; b.textContent = 'Enviando…';
+  try {
+    const r = await api(d);
+    if (r.ok) { $('e-codigo').textContent = r.id; ['a-acudiente', 'a-cc', 'a-estudiante', 'a-dias', 'a-motivo'].forEach(i => $(i).value = ''); $('a-grado').value = ''; $('a-cert').checked = false; cx.clearRect(0, 0, lz.width, lz.height); firmado = false; ir('enviada'); }
+    else err.textContent = r.error || 'No se pudo enviar.';
+  } catch (e) { err.textContent = 'No se pudo enviar. Revise su conexión e intente de nuevo.'; }
+  b.disabled = false; b.textContent = 'Enviar excusa';
+});
+
+/* Consulta */
+$('c-buscar').addEventListener('click', async () => {
+  const err = $('c-err'); err.textContent = ''; $('c-res').innerHTML = '';
+  const id = $('c-id').value.trim().toUpperCase();
+  if (!id) { err.textContent = 'Escriba el código.'; return; }
+  try {
+    const r = await api({ accion: 'estado', id });
+    if (!r.ok) { err.textContent = r.error; return; }
+    const e = r.excusa;
+    $('c-res').innerHTML = '<div class="card"><div class="codigo">' + esc(e.id) + '</div><p style="text-align:center">' + chip(e.estado) + '</p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + '</p><p class="dato"><b>Grado:</b> ' + esc(e.grado) + '</p><p class="dato"><b>Días:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Presentada:</b> ' + fecha(e.ts) + '</p>' + (e.decTs ? '<p class="dato"><b>Visto bueno:</b> ' + fecha(e.decTs) + '</p>' : '') + (e.nota ? '<p class="dato"><b>Nota:</b> ' + esc(e.nota) + '</p>' : '') + '</div>';
+  } catch (e) { err.textContent = 'No se pudo consultar. Intente de nuevo.'; }
+});
+
+/* Coordinación */
+let claveK = '';
+function pintarK(L) {
+  $('k-login').style.display = 'none';
+  const orden = { pendiente: 0, aprobada: 1, 'no aprobada': 2 };
+  L = L.slice().sort((a, b) => orden[a.estado] - orden[b.estado]);
+  const pend = L.filter(e => e.estado === 'pendiente').length;
+  $('k-lista').innerHTML = '<div class="card"><h2>Excusas</h2><p class="dato">' + pend + ' pendiente(s) de visto bueno.</p></div>' + L.map(e =>
+    '<div class="card"><p>' + chip(e.estado) + ' <b>' + esc(e.id) + '</b></p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Días:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Motivo:</b> ' + esc(e.motivo) + '</p><p class="dato"><b>Acudiente:</b> ' + esc(e.acudiente) + ' · c.c. ' + esc(e.cc) + '</p><p class="dato"><b>Certificación médica:</b> ' + (e.cert ? 'Sí' : 'No') + '</p><p class="dato"><b>Presentada:</b> ' + fecha(e.ts) + '</p>' +
+    (e.firma ? '<p class="dato"><b>Firma del acudiente:</b></p><img class="firma" alt="Firma del acudiente" src="' + esc(e.firma) + '">' : '<p class="dato"><b>Firma:</b> (dato de ejemplo, sin firma)</p>') +
+    (e.estado === 'pendiente' ? '<div class="fila"><button class="ok" data-dec="1" data-id="' + esc(e.id) + '">Aprobar</button><button class="no" data-dec="0" data-id="' + esc(e.id) + '">No aprobar</button></div>' : '<p class="dato"><b>Decisión:</b> ' + fecha(e.decTs) + '</p>') + '</div>').join('');
+  $('k-lista').querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { const r = await api({ accion: 'decidir', clave: claveK, id: b.dataset.id, aprobar: b.dataset.dec === '1' }); if (r.ok) pintarK(r.excusas); } catch (e) { b.disabled = false; }
+  }));
+}
+$('k-entrar').addEventListener('click', async () => {
+  const err = $('k-err'); err.textContent = ''; claveK = $('k-clave').value.trim();
+  if (!claveK) { err.textContent = 'Escriba la clave.'; return; }
+  try { const r = await api({ accion: 'pendientes', clave: claveK }); if (r.ok) pintarK(r.excusas); else err.textContent = r.error; } catch (e) { err.textContent = 'No se pudo entrar. Intente de nuevo.'; }
+});
+
+/* Docentes */
+$('d-ver').addEventListener('click', async () => {
+  const err = $('d-err'); err.textContent = ''; $('d-lista').innerHTML = '';
+  const clave = $('d-clave').value.trim();
+  if (!clave) { err.textContent = 'Escriba la clave.'; return; }
+  try {
+    const r = await api({ accion: 'docentes', clave, grado: $('d-grado').value });
+    if (!r.ok) { err.textContent = r.error; return; }
+    $('d-lista').innerHTML = r.excusas.length ? r.excusas.map(e => '<div class="card"><p>' + chip('aprobada') + '</p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Días excusados:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Visto bueno:</b> ' + fecha(e.decTs) + '</p><p class="dato"><b>Código:</b> ' + esc(e.id) + '</p></div>').join('') : '<div class="card"><p>No hay excusas aprobadas para ese curso.</p></div>';
+  } catch (e) { err.textContent = 'No se pudo consultar. Intente de nuevo.'; }
+});
+ajustar();
+</script>
+</body>
+</html>
