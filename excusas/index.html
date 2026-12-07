@@ -117,7 +117,7 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
   <button class="volver" data-ir="inicio">‹ Volver</button>
   <div class="card">
     <h2>Consultar una excusa</h2>
-    <label for="c-id">Código</label><input id="c-id" placeholder="EX-1234" autocapitalize="characters">
+    <label for="c-id">Código</label><input id="c-id" placeholder="EX-12345" autocapitalize="characters">
     <div class="err" id="c-err"></div>
     <button class="pri" id="c-buscar">Consultar</button>
   </div>
@@ -149,11 +149,11 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
 
 </main>
 <script>
-const API = 'https://blissful-zinnia-109007.hostingersite.com/webhook/excusas';
+const API = 'https://script.google.com/macros/s/AKfycbwWT4jEPOJVsIZ9DoaroXYNREYALkSuGr5DQWTWcFyVDntZE2Va0GvmV7h9_XKwhFZb/exec';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(datos) {
-  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(datos) });
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(datos) });
   if (!r.ok) throw new Error('sin respuesta');
   return r.json();
 }
