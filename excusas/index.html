@@ -54,13 +54,11 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
 
 <section class="vista on" id="v-inicio">
   <button class="grande" data-modo="fam" data-ir="acudiente">Soy padre, madre o acudiente<small>Presentar la excusa de un estudiante</small></button>
-  <button class="grande" data-modo="fam" data-ir="consulta">Consultar una excusa<small>Ver si ya fue aprobada, con el código</small></button>
   <button class="grande" data-modo="coord" data-ir="coord">Soy coordinador<small>Dar el visto bueno a las excusas</small></button>
   <button class="grande" data-modo="doc" data-ir="doc">Soy docente<small>Ver las excusas aprobadas por curso</small></button>
 </section>
 
 <section class="vista" id="v-acudiente">
-  <button class="volver" data-ir="inicio">‹ Volver</button>
   <div class="card">
     <h2>Ingreso de padres y acudientes</h2>
     <label for="l-cc">Usuario</label><input id="l-cc" inputmode="numeric" autocomplete="username">
@@ -72,7 +70,27 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
   </div>
 </section>
 
+<section class="vista" id="v-menu">
+  <div class="card"><h2>Excusas</h2><p class="dato"><b>Ingresó como:</b> <span id="m-quien"></span></p></div>
+  <button class="grande" id="m-presentar">Presentar excusa<small>Llenar y firmar una excusa nueva</small></button>
+  <button class="grande" id="m-consultar">Consultar excusas<small>Ver las que ha presentado y si ya tienen visto bueno</small></button>
+  <button class="grande" id="m-eliminar">Eliminar excusa<small>Solo las que coordinación todavía no ha revisado</small></button>
+  <button class="sec" id="f-salir" style="width:100%">Salir</button>
+</section>
+
+<section class="vista" id="v-mias">
+  <button class="volver" data-ir="menu">‹ Volver</button>
+  <div id="f-excusas"></div>
+</section>
+
+<section class="vista" id="v-borrar">
+  <button class="volver" data-ir="menu">‹ Volver</button>
+  <div class="card"><h2>Eliminar excusa</h2><p class="dato">Solo aparecen las excusas que están pendientes de visto bueno. Las que coordinación ya revisó no se pueden eliminar.</p><div class="err" id="b-err"></div></div>
+  <div id="b-lista"></div>
+</section>
+
 <section class="vista" id="v-form">
+  <button class="volver" data-ir="menu">‹ Volver</button>
   <div class="card">
     <h2>Presentar excusa</h2>
     <p class="dato"><b>Ingresó como:</b> <span id="a-quien"></span></p>
@@ -98,30 +116,17 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
     <div class="err" id="a-err"></div>
     <button class="pri" id="a-enviar">Enviar excusa</button>
   </div>
-  <div id="f-excusas"></div>
-  <button class="sec" id="f-salir" style="width:100%;margin-bottom:20px">Salir</button>
 </section>
 
 <section class="vista" id="v-enviada">
   <div class="card">
     <h2>Excusa enviada</h2>
-    <p>Quedó pendiente del visto bueno de coordinación. Guarde este código para consultarla:</p>
+    <p>Quedó pendiente del visto bueno de coordinación. La encuentra en "Consultar excusas" con este código:</p>
     <div class="codigo" id="e-codigo"></div>
     <p class="dato" id="e-det" style="text-align:center"></p>
-    <button class="pri" id="e-otra" style="margin-top:12px">Presentar otra excusa</button>
-    <button class="sec" id="e-fin" style="width:100%;margin-top:10px">Terminar</button>
+    <button class="pri" id="e-otra" style="margin-top:12px">Volver al menú</button>
+    <button class="sec" id="e-fin" style="width:100%;margin-top:10px">Salir</button>
   </div>
-</section>
-
-<section class="vista" id="v-consulta">
-  <button class="volver" data-ir="inicio">‹ Volver</button>
-  <div class="card">
-    <h2>Consultar una excusa</h2>
-    <label for="c-id">Código</label><input id="c-id" placeholder="EX-12345" autocapitalize="characters">
-    <div class="err" id="c-err"></div>
-    <button class="pri" id="c-buscar">Consultar</button>
-  </div>
-  <div id="c-res"></div>
 </section>
 
 <section class="vista" id="v-coord">
@@ -190,19 +195,36 @@ function bloquearNombre(si) {
   $('a-fnota').textContent = si ? '' : 'Escríbalo una sola vez. El sistema lo recuerda para las próximas excusas.';
 }
 $('a-corregir').addEventListener('click', () => { bloquearNombre(false); $('a-firmante').focus(); });
-function pintarForm(r) {
-  $('a-quien').textContent = (ses.nombre ? ses.nombre + ' · ' : '') + ses.rol.toLowerCase() + ' · usuario ' + ses.usuario;
+function quien() { return (ses.nombre ? ses.nombre + ' · ' : '') + ses.rol.toLowerCase() + ' · usuario ' + ses.usuario; }
+function pintarMenu() { $('m-quien').textContent = quien(); ir('menu'); }
+$('m-presentar').addEventListener('click', () => {
+  $('a-quien').textContent = quien();
   bloquearNombre(!!ses.nombre);
   $('a-hijo').innerHTML = (ses.hijos.length > 1 ? '<option value="">Seleccione…</option>' : '') + ses.hijos.map((h, i) => '<option value="' + i + '">' + esc(h.nombre) + ' · ' + esc(h.curso) + '</option>').join('');
   $('a-desde').value = hoyBogota(); $('a-hasta').value = hoyBogota(); $('a-hasta').min = hoyBogota();
   $('a-motivo').value = ''; $('a-cert').checked = false; $('a-err').textContent = '';
   cx.clearRect(0, 0, lz.width, lz.height); firmado = false; horario();
-  $('f-excusas').innerHTML = r.excusas.length ? '<div class="card"><h2>Mis excusas</h2><p class="dato">Las que se han presentado con este usuario.</p></div>' + r.excusas.map(tarjeta).join('') : '';
   ir('form');
+});
+$('m-consultar').addEventListener('click', () => {
+  $('f-excusas').innerHTML = '<div class="card"><h2>Mis excusas</h2><p class="dato">' + (ses.excusas.length ? 'Las que se han presentado con este usuario.' : 'Todavía no ha presentado excusas con este usuario.') + '</p></div>' + ses.excusas.map(tarjeta).join('');
+  ir('mias');
+});
+function pintarBorrar() {
+  const P = ses.excusas.filter(e => e.estado === 'pendiente');
+  $('b-lista').innerHTML = P.length ? P.map(e => tarjeta(e).replace(/<\/div>$/, '<div class="fila"><button class="no" data-borrar="' + esc(e.id) + '">Eliminar</button></div></div>')).join('') : '<div class="card"><p>No tiene excusas pendientes para eliminar.</p></div>';
+  $('b-lista').querySelectorAll('[data-borrar]').forEach(b => b.addEventListener('click', async () => {
+    if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = 'Sí, eliminar ' + b.dataset.borrar; const c = document.createElement('button'); c.className = 'sec'; c.textContent = 'No'; c.addEventListener('click', pintarBorrar); b.parentNode.appendChild(c); return; }
+    b.disabled = true; b.textContent = 'Eliminando…'; $('b-err').textContent = '';
+    try { const r = await api({ accion: 'eliminar', usuario: ses.usuario, clave: ses.clave, id: b.dataset.borrar }); if (r.ok) ses.excusas = r.excusas; else $('b-err').textContent = r.error || 'No se pudo eliminar.'; }
+    catch (e) { $('b-err').textContent = 'No se pudo eliminar. Revise su conexión e intente de nuevo.'; }
+    pintarBorrar();
+  }));
 }
+$('m-eliminar').addEventListener('click', () => { $('b-err').textContent = ''; pintarBorrar(); ir('borrar'); });
 async function entrar() {
   const r = await api({ accion: 'entrar', usuario: ses.usuario, clave: ses.clave });
-  if (r.ok) { ses.rol = r.rol; ses.nombre = r.nombre || ''; ses.hijos = r.hijos; pintarForm(r); }
+  if (r.ok) { ses.rol = r.rol; ses.nombre = r.nombre || ''; ses.hijos = r.hijos; ses.excusas = r.excusas || []; pintarMenu(); }
   return r;
 }
 $('l-entrar').addEventListener('click', async () => {
@@ -215,7 +237,7 @@ $('l-entrar').addEventListener('click', async () => {
   catch (e) { ses = null; err.textContent = 'No se pudo entrar. Revise su conexión e intente de nuevo.'; }
   b.disabled = false; b.textContent = 'Entrar';
 });
-function salir() { ses = null; $('l-cc').value = ''; $('l-clave').value = ''; $('a-hijo').innerHTML = ''; $('a-firmante').value = ''; $('f-excusas').innerHTML = ''; ir('inicio'); }
+function salir() { ses = null; $('l-cc').value = ''; $('l-clave').value = ''; $('a-hijo').innerHTML = ''; $('a-firmante').value = ''; $('f-excusas').innerHTML = ''; $('b-lista').innerHTML = ''; aplicarModo(); }
 $('f-salir').addEventListener('click', salir);
 $('e-fin').addEventListener('click', salir);
 $('e-otra').addEventListener('click', async () => { try { const r = await entrar(); if (!r.ok) salir(); } catch (e) { salir(); } });
@@ -239,19 +261,6 @@ $('a-enviar').addEventListener('click', async () => {
     else err.textContent = r.error || 'No se pudo enviar.';
   } catch (e) { err.textContent = 'No se pudo enviar. Revise su conexión e intente de nuevo.'; }
   b.disabled = false; b.textContent = 'Enviar excusa';
-});
-
-/* Consulta */
-$('c-buscar').addEventListener('click', async () => {
-  const err = $('c-err'); err.textContent = ''; $('c-res').innerHTML = '';
-  const id = $('c-id').value.trim().toUpperCase();
-  if (!id) { err.textContent = 'Escriba el código.'; return; }
-  try {
-    const r = await api({ accion: 'estado', id });
-    if (!r.ok) { err.textContent = r.error; return; }
-    const e = r.excusa;
-    $('c-res').innerHTML = '<div class="card"><div class="codigo">' + esc(e.id) + '</div><p style="text-align:center">' + chip(e.estado) + '</p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + '</p><p class="dato"><b>Grado:</b> ' + esc(e.grado) + '</p><p class="dato"><b>Ausencia:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Presentada:</b> ' + fecha(e.ts) + '</p>' + (e.decTs ? '<p class="dato"><b>Visto bueno:</b> ' + fecha(e.decTs) + '</p>' : '') + (e.nota ? '<p class="dato"><b>Nota:</b> ' + esc(e.nota) + '</p>' : '') + '</div>';
-  } catch (e) { err.textContent = 'No se pudo consultar. Intente de nuevo.'; }
 });
 
 /* Coordinación */
@@ -303,7 +312,7 @@ function modo() { return location.hash === '#coordinacion' ? 'coord' : location.
 function aplicarModo() {
   const m = modo();
   document.querySelectorAll('#v-inicio [data-modo]').forEach(b => { b.style.display = b.dataset.modo === m ? '' : 'none'; });
-  ir(m === 'fam' ? 'inicio' : m);
+  ir(m === 'fam' ? 'acudiente' : m);
 }
 window.addEventListener('hashchange', aplicarModo);
 aplicarModo();
