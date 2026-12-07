@@ -229,7 +229,7 @@ $('m-presentar').addEventListener('click', () => {
   ir('form');
 });
 $('m-consultar').addEventListener('click', () => {
-  $('f-excusas').innerHTML = '<div class="card"><h2>Mis excusas</h2><p class="dato">' + (ses.excusas.length ? 'Las que se han presentado con este usuario.' : 'Todavía no ha presentado excusas con este usuario.') + '</p></div>' + ses.excusas.map(e => { const t = tarjeta(e); if (e.estado !== 'pendiente' || !numWa(ses.wa)) return t; return t.replace(/<\/div>$/, enHorario() ? '<a class="wa" target="_blank" rel="noopener" href="' + esc(waUrl(ses.wa, textoAviso(e.id, e.estudiante, e.grado, e.dias, e.motivo, e.acudiente))) + '">Avisar a coordinación por WhatsApp</a></div>' : '<p class="pista">Para avisar a coordinación por WhatsApp, entre aquí de ' + HORARIO + '.</p></div>'); }).join('');
+  $('f-excusas').innerHTML = '<div class="card"><h2>Mis excusas</h2><p class="dato">' + (ses.excusas.length ? 'Las que se han presentado con este usuario.' : 'Todavía no ha presentado excusas con este usuario.') + '</p></div>' + ses.excusas.map(e => { const t = tarjeta(e); if (e.estado !== 'pendiente' || !numWa(ses.wa)) return t; return t.replace(/<\/div>$/, enHorario() ? '<a class="wa" target="_blank" rel="noopener" href="' + esc(waUrl(ses.wa, textoAviso(e.id, e.estudiante, e.grado, e.dias, e.motivo, e.acudiente))) + '">Avisar a coordinación por WhatsApp</a></div>' : '<p class="pista">Para avisar a coordinación por WhatsApp, entre aquí de ' + HORARIO + '</p></div>'); }).join('');
   ir('mias');
 });
 function pintarBorrar() {
