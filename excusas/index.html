@@ -203,11 +203,11 @@ function bloquearNombre(si) {
 $('a-corregir').addEventListener('click', () => { bloquearNombre(false); $('a-firmante').focus(); });
 const BASE = location.origin + location.pathname;
 const waUrl = (num, texto) => 'https://wa.me/' + String(num || '').replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(texto);
-function avisoCoord(r, hijo, firmante) {
+function avisoCoord(r, hijo, firmante, motivo) {
   const hay = !!String(r.wa || '').replace(/[^0-9]/g, '');
   $('e-wa').style.display = hay ? 'block' : 'none'; $('e-wanota').style.display = hay ? 'block' : 'none';
   $('e-sinwa').style.display = hay ? 'inline' : 'none'; $('e-salidas').style.display = hay ? 'none' : 'block';
-  if (hay) $('e-wa').href = waUrl(r.wa, 'Buen día. Presenté una excusa de inasistencia.\n\nCódigo: ' + r.id + '\nEstudiante: ' + hijo.nombre + ' (curso ' + hijo.curso + ')\nAusencia: ' + r.dias + '\nPresentada por: ' + firmante + ' (' + ses.rol.toLowerCase() + ')\n\nQueda pendiente de visto bueno:\n' + BASE + '#coordinacion');
+  if (hay) $('e-wa').href = waUrl(r.wa, 'Buen día. Presenté una excusa de inasistencia.\n\nCódigo: ' + r.id + '\nEstudiante: ' + hijo.nombre + ' (curso ' + hijo.curso + ')\nAusencia: ' + r.dias + '\nMotivo: ' + motivo + '\nPresentada por: ' + firmante + ' (' + ses.rol.toLowerCase() + ')\n\nQueda pendiente de visto bueno:\n' + BASE + '#coordinacion');
 }
 $('e-wa').addEventListener('click', () => { $('e-salidas').style.display = 'block'; $('e-sinwa').style.display = 'none'; });
 $('e-sinwa').addEventListener('click', () => { $('e-salidas').style.display = 'block'; $('e-sinwa').style.display = 'none'; });
@@ -273,7 +273,7 @@ $('a-enviar').addEventListener('click', async () => {
   const b = $('a-enviar'); b.disabled = true; b.textContent = 'Enviando…';
   try {
     const r = await api(d);
-    if (r.ok) { $('e-codigo').textContent = r.id; $('e-det').textContent = ses.hijos[+d.hijo].nombre + ' · ' + r.dias; avisoCoord(r, ses.hijos[+d.hijo], d.firmante.trim()); if ($('e-wa').style.display !== 'none') { try { if (window.open($('e-wa').href, '_blank')) { $('e-salidas').style.display = 'block'; $('e-sinwa').style.display = 'none'; } } catch (e) {} } cx.clearRect(0, 0, lz.width, lz.height); firmado = false; ir('enviada'); }
+    if (r.ok) { $('e-codigo').textContent = r.id; $('e-det').textContent = ses.hijos[+d.hijo].nombre + ' · ' + r.dias; avisoCoord(r, ses.hijos[+d.hijo], d.firmante.trim(), d.motivo.trim()); if ($('e-wa').style.display !== 'none') { try { if (window.open($('e-wa').href, '_blank')) { $('e-salidas').style.display = 'block'; $('e-sinwa').style.display = 'none'; } } catch (e) {} } cx.clearRect(0, 0, lz.width, lz.height); firmado = false; ir('enviada'); }
     else err.textContent = r.error || 'No se pudo enviar.';
   } catch (e) { err.textContent = 'No se pudo enviar. Revise su conexión e intente de nuevo.'; }
   b.disabled = false; b.textContent = 'Enviar excusa';
@@ -282,10 +282,10 @@ $('a-enviar').addEventListener('click', async () => {
 /* Coordinación */
 let claveK = '';
 const diaBogota = t => t ? new Date(new Date(t).getTime() - 5 * 3600000).toISOString().slice(0, 10) : '';
-const waDocente = e => waUrl('', '✅ Excusa aprobada por coordinación\n\nEstudiante: ' + e.estudiante + ' (curso ' + e.grado + ')\nAusencia: ' + e.dias + '\nCódigo: ' + e.id);
+const waDocente = e => waUrl('', '✅ Excusa aprobada por coordinación\n\nEstudiante: ' + e.estudiante + ' (curso ' + e.grado + ')\nAusencia: ' + e.dias + '\nMotivo: ' + (e.motivo || '') + '\nCódigo: ' + e.id);
 function waResumen(L) {
   const porCurso = {}; L.forEach(e => { (porCurso[e.grado] = porCurso[e.grado] || []).push(e); });
-  return waUrl('', '✅ Excusas aprobadas por coordinación hoy\n' + Object.keys(porCurso).map(c => '\nCurso ' + c + '\n' + porCurso[c].map(e => '• ' + e.estudiante + ': ' + e.dias).join('\n')).join('\n'));
+  return waUrl('', '✅ Excusas aprobadas por coordinación hoy\n' + Object.keys(porCurso).map(c => '\nCurso ' + c + '\n' + porCurso[c].map(e => '• ' + e.estudiante + ': ' + e.dias + '. Motivo: ' + (e.motivo || '')).join('\n')).join('\n'));
 }
 function pintarK(L) {
   $('k-login').style.display = 'none';
@@ -312,7 +312,7 @@ $('k-entrar').addEventListener('click', async () => {
 let listaD = [];
 function pintarD() {
   const g = $('d-grado').value, L = listaD.filter(e => !g || e.grado === g);
-  $('d-lista').innerHTML = L.length ? L.map(e => '<div class="card"><p>' + chip('aprobada') + '</p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Ausencia excusada:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Visto bueno:</b> ' + fecha(e.decTs) + '</p><p class="dato"><b>Código:</b> ' + esc(e.id) + '</p></div>').join('') : '<div class="card"><p>No hay excusas aprobadas' + (g ? ' para el curso ' + esc(g) : '') + '.</p></div>';
+  $('d-lista').innerHTML = L.length ? L.map(e => '<div class="card"><p>' + chip('aprobada') + '</p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Ausencia excusada:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Motivo:</b> ' + esc(e.motivo || '') + '</p><p class="dato"><b>Visto bueno:</b> ' + fecha(e.decTs) + '</p><p class="dato"><b>Código:</b> ' + esc(e.id) + '</p></div>').join('') : '<div class="card"><p>No hay excusas aprobadas' + (g ? ' para el curso ' + esc(g) : '') + '.</p></div>';
 }
 $('d-grado').addEventListener('change', pintarD);
 $('d-ver').addEventListener('click', async () => {
