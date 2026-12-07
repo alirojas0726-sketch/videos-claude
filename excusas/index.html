@@ -126,9 +126,12 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
     <div class="codigo" id="e-codigo"></div>
     <p class="dato" id="e-det" style="text-align:center"></p>
     <a class="wa" id="e-wa" target="_blank" rel="noopener" style="display:none">Avisar a coordinación por WhatsApp</a>
-    <p class="pista" id="e-wanota" style="display:none">Se abre WhatsApp con el mensaje listo. Solo falta tocar enviar.</p>
-    <button class="pri" id="e-otra" style="margin-top:12px">Volver al menú</button>
-    <button class="sec" id="e-fin" style="width:100%;margin-top:10px">Salir</button>
+    <p class="pista" id="e-wanota" style="display:none"><b>Falta un paso:</b> toque el botón verde y luego enviar en WhatsApp, para que coordinación se entere de inmediato.</p>
+    <button class="volver" id="e-sinwa" type="button" style="display:none">No tengo WhatsApp</button>
+    <div id="e-salidas">
+      <button class="pri" id="e-otra" style="margin-top:12px">Volver al menú</button>
+      <button class="sec" id="e-fin" style="width:100%;margin-top:10px">Salir</button>
+    </div>
   </div>
 </section>
 
@@ -203,8 +206,11 @@ const waUrl = (num, texto) => 'https://wa.me/' + String(num || '').replace(/[^0-
 function avisoCoord(r, hijo, firmante) {
   const hay = !!String(r.wa || '').replace(/[^0-9]/g, '');
   $('e-wa').style.display = hay ? 'block' : 'none'; $('e-wanota').style.display = hay ? 'block' : 'none';
+  $('e-sinwa').style.display = hay ? 'inline' : 'none'; $('e-salidas').style.display = hay ? 'none' : 'block';
   if (hay) $('e-wa').href = waUrl(r.wa, 'Buen día. Presenté una excusa de inasistencia.\n\nCódigo: ' + r.id + '\nEstudiante: ' + hijo.nombre + ' (curso ' + hijo.curso + ')\nAusencia: ' + r.dias + '\nPresentada por: ' + firmante + ' (' + ses.rol.toLowerCase() + ')\n\nQueda pendiente de visto bueno:\n' + BASE + '#coordinacion');
 }
+$('e-wa').addEventListener('click', () => { $('e-salidas').style.display = 'block'; $('e-sinwa').style.display = 'none'; });
+$('e-sinwa').addEventListener('click', () => { $('e-salidas').style.display = 'block'; $('e-sinwa').style.display = 'none'; });
 function quien() { return (ses.nombre ? ses.nombre + ' · ' : '') + ses.rol.toLowerCase() + ' · usuario ' + ses.usuario; }
 function pintarMenu() { $('m-quien').textContent = quien(); ir('menu'); }
 $('m-presentar').addEventListener('click', () => {
@@ -267,7 +273,7 @@ $('a-enviar').addEventListener('click', async () => {
   const b = $('a-enviar'); b.disabled = true; b.textContent = 'Enviando…';
   try {
     const r = await api(d);
-    if (r.ok) { $('e-codigo').textContent = r.id; $('e-det').textContent = ses.hijos[+d.hijo].nombre + ' · ' + r.dias; avisoCoord(r, ses.hijos[+d.hijo], d.firmante.trim()); cx.clearRect(0, 0, lz.width, lz.height); firmado = false; ir('enviada'); }
+    if (r.ok) { $('e-codigo').textContent = r.id; $('e-det').textContent = ses.hijos[+d.hijo].nombre + ' · ' + r.dias; avisoCoord(r, ses.hijos[+d.hijo], d.firmante.trim()); if ($('e-wa').style.display !== 'none') { try { if (window.open($('e-wa').href, '_blank')) { $('e-salidas').style.display = 'block'; $('e-sinwa').style.display = 'none'; } } catch (e) {} } cx.clearRect(0, 0, lz.width, lz.height); firmado = false; ir('enviada'); }
     else err.textContent = r.error || 'No se pudo enviar.';
   } catch (e) { err.textContent = 'No se pudo enviar. Revise su conexión e intente de nuevo.'; }
   b.disabled = false; b.textContent = 'Enviar excusa';
