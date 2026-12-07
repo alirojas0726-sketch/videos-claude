@@ -125,6 +125,7 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
     <p class="dato" id="e-det" style="text-align:center"></p>
     <a class="wa" id="e-wa" target="_blank" rel="noopener" style="display:none">Avisar a coordinación por WhatsApp</a>
     <p class="pista" id="e-wanota" style="display:none"><b>Falta un paso:</b> toque el botón verde y luego enviar en WhatsApp, para que coordinación se entere de inmediato.</p>
+    <p class="pista" id="e-fuera" style="display:none"><b>Su excusa quedó registrada.</b> Coordinación atiende de lunes a viernes, de 7:00 a. m. a 5:00 p. m. Para avisarle por WhatsApp, entre en ese horario a "Consultar excusas" y toque el botón verde.</p>
     <button class="volver" id="e-sinwa" type="button" style="display:none">No tengo WhatsApp</button>
     <div id="e-salidas">
       <button class="pri" id="e-otra" style="margin-top:12px">Volver al menú</button>
@@ -184,6 +185,8 @@ $('borrar').addEventListener('click', () => { cx.clearRect(0, 0, lz.width, lz.he
 let ses = null;
 const tarjeta = e => '<div class="card"><p>' + chip(e.estado) + ' <b>' + esc(e.id) + '</b></p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Ausencia:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Presentada:</b> ' + fecha(e.ts) + '</p>' + (e.decTs ? '<p class="dato"><b>Visto bueno:</b> ' + fecha(e.decTs) + '</p>' : '') + (e.nota ? '<p class="dato"><b>Nota:</b> ' + esc(e.nota) + '</p>' : '') + '</div>';
 function hoyBogota() { return new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10); }
+function enHorario() { const d = new Date(Date.now() - 5 * 3600000), dia = d.getUTCDay(), h = d.getUTCHours(); return dia >= 1 && dia <= 5 && h >= 7 && h < 17; }
+const HORARIO = 'lunes a viernes, de 7:00 a. m. a 5:00 p. m.';
 function h12(v) { const p = v.split(':'), h = +p[0]; return (h % 12 || 12) + ':' + p[1] + (h === 12 && p[1] === '00' ? ' m.' : h < 12 ? ' a. m.' : ' p. m.'); }
 function horario() {
   const h = ses && ses.hijos[+$('a-hijo').value];
@@ -201,11 +204,16 @@ function bloquearNombre(si) {
 $('a-corregir').addEventListener('click', () => { bloquearNombre(false); $('a-firmante').focus(); });
 const BASE = location.origin + location.pathname;
 const waUrl = (num, texto) => 'https://wa.me/' + String(num || '').replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(texto);
+const numWa = n => String(n || '').replace(/[^0-9]/g, '');
+function textoAviso(id, estudiante, curso, dias, motivo, firmante) {
+  return 'Buen día. Presenté una excusa de inasistencia.\n\nCódigo: ' + id + '\nEstudiante: ' + estudiante + ' (curso ' + curso + ')\nAusencia: ' + dias + (motivo ? '\nMotivo: ' + motivo : '') + '\nPresentada por: ' + (firmante ? firmante + ' (' + ses.rol.toLowerCase() + ')' : ses.rol.toLowerCase()) + '\n\nQueda pendiente de visto bueno:\n' + BASE + '#coordinacion';
+}
 function avisoCoord(r, hijo, firmante, motivo) {
-  const hay = !!String(r.wa || '').replace(/[^0-9]/g, '');
+  const num = !!numWa(r.wa), hay = num && enHorario();
   $('e-wa').style.display = hay ? 'block' : 'none'; $('e-wanota').style.display = hay ? 'block' : 'none';
+  $('e-fuera').style.display = num && !hay ? 'block' : 'none';
   $('e-sinwa').style.display = hay ? 'inline' : 'none'; $('e-salidas').style.display = hay ? 'none' : 'block';
-  if (hay) $('e-wa').href = waUrl(r.wa, 'Buen día. Presenté una excusa de inasistencia.\n\nCódigo: ' + r.id + '\nEstudiante: ' + hijo.nombre + ' (curso ' + hijo.curso + ')\nAusencia: ' + r.dias + '\nMotivo: ' + motivo + '\nPresentada por: ' + firmante + ' (' + ses.rol.toLowerCase() + ')\n\nQueda pendiente de visto bueno:\n' + BASE + '#coordinacion');
+  if (hay) $('e-wa').href = waUrl(r.wa, textoAviso(r.id, hijo.nombre, hijo.curso, r.dias, motivo, firmante));
 }
 $('e-wa').addEventListener('click', () => { $('e-salidas').style.display = 'block'; $('e-sinwa').style.display = 'none'; });
 $('e-sinwa').addEventListener('click', () => { $('e-salidas').style.display = 'block'; $('e-sinwa').style.display = 'none'; });
@@ -221,7 +229,7 @@ $('m-presentar').addEventListener('click', () => {
   ir('form');
 });
 $('m-consultar').addEventListener('click', () => {
-  $('f-excusas').innerHTML = '<div class="card"><h2>Mis excusas</h2><p class="dato">' + (ses.excusas.length ? 'Las que se han presentado con este usuario.' : 'Todavía no ha presentado excusas con este usuario.') + '</p></div>' + ses.excusas.map(tarjeta).join('');
+  $('f-excusas').innerHTML = '<div class="card"><h2>Mis excusas</h2><p class="dato">' + (ses.excusas.length ? 'Las que se han presentado con este usuario.' : 'Todavía no ha presentado excusas con este usuario.') + '</p></div>' + ses.excusas.map(e => { const t = tarjeta(e); if (e.estado !== 'pendiente' || !numWa(ses.wa)) return t; return t.replace(/<\/div>$/, enHorario() ? '<a class="wa" target="_blank" rel="noopener" href="' + esc(waUrl(ses.wa, textoAviso(e.id, e.estudiante, e.grado, e.dias, e.motivo, e.acudiente))) + '">Avisar a coordinación por WhatsApp</a></div>' : '<p class="pista">Para avisar a coordinación por WhatsApp, entre aquí de ' + HORARIO + '.</p></div>'); }).join('');
   ir('mias');
 });
 function pintarBorrar() {
@@ -238,7 +246,7 @@ function pintarBorrar() {
 $('m-eliminar').addEventListener('click', () => { $('b-err').textContent = ''; pintarBorrar(); ir('borrar'); });
 async function entrar() {
   const r = await api({ accion: 'entrar', usuario: ses.usuario, clave: ses.clave });
-  if (r.ok) { ses.rol = r.rol; ses.nombre = r.nombre || ''; ses.hijos = r.hijos; ses.excusas = r.excusas || []; pintarMenu(); }
+  if (r.ok) { ses.rol = r.rol; ses.nombre = r.nombre || ''; ses.hijos = r.hijos; ses.excusas = r.excusas || []; ses.wa = r.wa || ''; pintarMenu(); }
   return r;
 }
 $('l-entrar').addEventListener('click', async () => {
