@@ -53,7 +53,7 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
 <main>
 
 <section class="vista on" id="v-inicio">
-  <button class="grande" data-ir="acudiente">Soy acudiente<small>Presentar la excusa de un estudiante</small></button>
+  <button class="grande" data-ir="acudiente">Soy padre, madre o acudiente<small>Presentar la excusa de un estudiante</small></button>
   <button class="grande" data-ir="consulta">Consultar una excusa<small>Ver si ya fue aprobada, con el código</small></button>
   <button class="grande" data-ir="coord">Soy coordinador<small>Dar el visto bueno a las excusas</small></button>
   <button class="grande" data-ir="doc">Soy docente<small>Ver las excusas aprobadas por curso</small></button>
@@ -62,53 +62,43 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
 <section class="vista" id="v-acudiente">
   <button class="volver" data-ir="inicio">‹ Volver</button>
   <div class="card">
-    <h2>Ingreso del acudiente</h2>
-    <label for="l-cc">Cédula del acudiente</label><input id="l-cc" inputmode="numeric" autocomplete="username">
-    <label for="l-clave">Clave de excusas</label><input id="l-clave" type="password" inputmode="numeric" autocomplete="current-password">
-    <p class="pista">Es la clave que el colegio le entregó para las excusas. Si la olvidó, pida una nueva en coordinación.</p>
+    <h2>Ingreso de padres y acudientes</h2>
+    <label for="l-cc">Usuario</label><input id="l-cc" inputmode="numeric" autocomplete="username">
+    <label for="l-clave">Contraseña</label><input id="l-clave" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p class="pista">Son el mismo usuario y la misma contraseña de la plataforma del colegio. La contraseña distingue mayúsculas y minúsculas.</p>
     <div class="err" id="l-err"></div>
     <button class="pri" id="l-entrar">Entrar</button>
-    <div class="demo"><b>Para la demostración:</b> cédula 1001 y clave 4821 (dos hijos), 1002 y 7350 (un hijo), o 1003 y 1694 (tres hijos).</div>
+    <div class="demo"><b>Para la demostración:</b><br>Usuario 1001, contraseña MaEj482 (madre, dos hijos)<br>Usuario 1002, contraseña CAPR735 (padre, un hijo)<br>Usuario 1003, contraseña rode169 (acudiente, tres hijos)</div>
   </div>
-</section>
-
-<section class="vista" id="v-familia">
-  <div class="card">
-    <h2 id="f-hola"></h2>
-    <p class="dato">¿De cuál estudiante es la excusa?</p>
-  </div>
-  <div id="f-hijos"></div>
-  <div id="f-excusas"></div>
-  <button class="sec" id="f-salir" style="width:100%">Salir</button>
 </section>
 
 <section class="vista" id="v-form">
-  <button class="volver" data-ir="familia">‹ Volver</button>
   <div class="card">
     <h2>Presentar excusa</h2>
-    <p class="dato"><b>Acudiente:</b> <span id="a-acudiente"></span></p>
-    <p class="dato"><b>Estudiante:</b> <span id="a-estudiante"></span></p>
+    <p class="dato"><b>Ingresó como:</b> <span id="a-quien"></span></p>
+    <label for="a-hijo">Estudiante</label>
+    <select id="a-hijo"></select>
     <div class="dos">
       <div><label for="a-desde">Fecha inicial</label><input id="a-desde" type="date"></div>
+      <div><label for="a-hi">Hora inicial</label><input id="a-hi" type="time"></div>
+    </div>
+    <div class="dos">
       <div><label for="a-hasta">Fecha final</label><input id="a-hasta" type="date"></div>
+      <div><label for="a-hf">Hora final</label><input id="a-hf" type="time"></div>
     </div>
-    <p class="pista">Si faltó un solo día, deje la misma fecha en las dos casillas.</p>
-    <div id="a-horas">
-      <div class="dos">
-        <div><label for="a-hi">Hora inicial</label><input id="a-hi" type="time"></div>
-        <div><label for="a-hf">Hora final</label><input id="a-hf" type="time"></div>
-      </div>
-      <p class="pista">Solo si faltó unas horas (cita médica, salida temprano). Si faltó todo el día, déjelas vacías.</p>
-    </div>
+    <p class="pista" id="a-nota"></p>
     <label for="a-motivo">Motivo de la ausencia</label><textarea id="a-motivo"></textarea>
     <div class="check"><input type="checkbox" id="a-cert"><label for="a-cert" style="margin:0;font-weight:400">Anexa certificación médica</label></div>
     <p class="pista">El estudiante se compromete a actualizarse en los temas estudiados y a presentar los trabajos y evaluaciones que se hayan efectuado durante su ausencia.</p>
-    <label>Firma del acudiente</label>
+    <label for="a-firmante">Nombre completo de quien firma</label><input id="a-firmante" autocomplete="name">
+    <label>Firma</label>
     <canvas id="lienzo" width="640" height="220"></canvas>
     <div class="pista">Firme con el dedo dentro del recuadro. <button class="volver" id="borrar" type="button">Borrar firma</button></div>
     <div class="err" id="a-err"></div>
     <button class="pri" id="a-enviar">Enviar excusa</button>
   </div>
+  <div id="f-excusas"></div>
+  <button class="sec" id="f-salir" style="width:100%;margin-bottom:20px">Salir</button>
 </section>
 
 <section class="vista" id="v-enviada">
@@ -117,7 +107,8 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
     <p>Quedó pendiente del visto bueno de coordinación. Guarde este código para consultarla:</p>
     <div class="codigo" id="e-codigo"></div>
     <p class="dato" id="e-det" style="text-align:center"></p>
-    <button class="pri" id="e-fin" style="margin-top:12px">Terminar</button>
+    <button class="pri" id="e-otra" style="margin-top:12px">Presentar otra excusa</button>
+    <button class="sec" id="e-fin" style="width:100%;margin-top:10px">Terminar</button>
   </div>
 </section>
 
@@ -179,60 +170,64 @@ lz.addEventListener('pointermove', ev => { if (!pintando) return; const [x, y] =
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => lz.addEventListener(n, () => { pintando = false; }));
 $('borrar').addEventListener('click', () => { cx.clearRect(0, 0, lz.width, lz.height); firmado = false; });
 
-/* Acudiente */
-let ses = null, hijoSel = -1;
+/* Padres y acudientes */
+let ses = null;
 const tarjeta = e => '<div class="card"><p>' + chip(e.estado) + ' <b>' + esc(e.id) + '</b></p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Ausencia:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Presentada:</b> ' + fecha(e.ts) + '</p>' + (e.decTs ? '<p class="dato"><b>Visto bueno:</b> ' + fecha(e.decTs) + '</p>' : '') + (e.nota ? '<p class="dato"><b>Nota:</b> ' + esc(e.nota) + '</p>' : '') + '</div>';
 function hoyBogota() { return new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10); }
-function verHoras() { const uno = $('a-desde').value && $('a-desde').value === $('a-hasta').value; $('a-horas').style.display = uno ? 'block' : 'none'; if (!uno) { $('a-hi').value = ''; $('a-hf').value = ''; } }
-$('a-desde').addEventListener('change', () => { const d = $('a-desde').value; if (d && (!$('a-hasta').value || $('a-hasta').value < d)) $('a-hasta').value = d; $('a-hasta').min = d; verHoras(); });
-$('a-hasta').addEventListener('change', verHoras);
-function pintarFamilia(r) {
-  $('f-hola').textContent = 'Hola, ' + ses.acudiente;
-  $('f-hijos').innerHTML = ses.hijos.map((h, i) => '<button class="grande" data-hijo="' + i + '">' + esc(h.nombre) + '<small>Curso ' + esc(h.curso) + '</small></button>').join('');
-  $('f-hijos').querySelectorAll('[data-hijo]').forEach(b => b.addEventListener('click', () => {
-    hijoSel = +b.dataset.hijo; const h = ses.hijos[hijoSel];
-    $('a-acudiente').textContent = ses.acudiente; $('a-estudiante').textContent = h.nombre + ' · ' + h.curso;
-    $('a-desde').value = hoyBogota(); $('a-hasta').value = hoyBogota(); $('a-hasta').min = hoyBogota(); $('a-hi').value = ''; $('a-hf').value = ''; $('a-motivo').value = ''; $('a-cert').checked = false; $('a-err').textContent = '';
-    cx.clearRect(0, 0, lz.width, lz.height); firmado = false; verHoras(); ir('form');
-  }));
-  $('f-excusas').innerHTML = r.excusas.length ? '<div class="card"><h2>Mis excusas</h2><p class="dato">Las que usted ha presentado.</p></div>' + r.excusas.map(tarjeta).join('') : '';
-  ir('familia');
+function horario() {
+  const h = ses && ses.hijos[+$('a-hijo').value];
+  if ($('a-hijo').value === '' || !h) { $('a-hi').value = ''; $('a-hf').value = ''; $('a-nota').textContent = ''; return; }
+  $('a-hi').value = h.hi; $('a-hf').value = h.hf;
+  $('a-nota').textContent = h.hi ? 'Las horas salen con el horario de bachillerato (6:00 a. m. a 12:30 p. m.). Cámbielas si faltó solo una parte de la jornada.' : 'Escriba la hora en que empezó la ausencia y la hora en que terminó.';
+}
+$('a-hijo').addEventListener('change', horario);
+$('a-desde').addEventListener('change', () => { const d = $('a-desde').value; if (d && (!$('a-hasta').value || $('a-hasta').value < d)) $('a-hasta').value = d; $('a-hasta').min = d; });
+function pintarForm(r) {
+  $('a-quien').textContent = ses.rol + ' de familia · usuario ' + ses.usuario;
+  if (ses.rol === 'Acudiente') $('a-quien').textContent = 'Acudiente · usuario ' + ses.usuario;
+  $('a-hijo').innerHTML = (ses.hijos.length > 1 ? '<option value="">Seleccione…</option>' : '') + ses.hijos.map((h, i) => '<option value="' + i + '">' + esc(h.nombre) + ' · ' + esc(h.curso) + '</option>').join('');
+  $('a-desde').value = hoyBogota(); $('a-hasta').value = hoyBogota(); $('a-hasta').min = hoyBogota();
+  $('a-motivo').value = ''; $('a-cert').checked = false; $('a-err').textContent = '';
+  cx.clearRect(0, 0, lz.width, lz.height); firmado = false; horario();
+  $('f-excusas').innerHTML = r.excusas.length ? '<div class="card"><h2>Mis excusas</h2><p class="dato">Las que se han presentado con este usuario.</p></div>' + r.excusas.map(tarjeta).join('') : '';
+  ir('form');
 }
 async function entrar() {
-  const r = await api({ accion: 'entrar', cc: ses.cc, clave: ses.clave });
-  if (r.ok) { ses.acudiente = r.acudiente; ses.hijos = r.hijos; pintarFamilia(r); }
+  const r = await api({ accion: 'entrar', usuario: ses.usuario, clave: ses.clave });
+  if (r.ok) { ses.rol = r.rol; ses.hijos = r.hijos; pintarForm(r); }
   return r;
 }
 $('l-entrar').addEventListener('click', async () => {
   const err = $('l-err'); err.textContent = '';
-  const cc = $('l-cc').value.replace(/[^0-9]/g, ''), clave = $('l-clave').value.trim();
-  if (!cc || !clave) { err.textContent = 'Escriba la cédula y la clave.'; return; }
+  const usuario = $('l-cc').value.replace(/ /g, ''), clave = $('l-clave').value.trim();
+  if (!usuario || !clave) { err.textContent = 'Escriba el usuario y la contraseña.'; return; }
   const b = $('l-entrar'); b.disabled = true; b.textContent = 'Entrando…';
-  ses = { cc, clave };
+  ses = { usuario, clave };
   try { const r = await entrar(); if (r.ok) { $('l-clave').value = ''; } else { ses = null; err.textContent = r.error || 'No se pudo entrar.'; } }
   catch (e) { ses = null; err.textContent = 'No se pudo entrar. Revise su conexión e intente de nuevo.'; }
   b.disabled = false; b.textContent = 'Entrar';
 });
-function salir() { ses = null; hijoSel = -1; $('l-cc').value = ''; $('l-clave').value = ''; $('f-hijos').innerHTML = ''; $('f-excusas').innerHTML = ''; ir('inicio'); }
+function salir() { ses = null; $('l-cc').value = ''; $('l-clave').value = ''; $('a-hijo').innerHTML = ''; $('a-firmante').value = ''; $('f-excusas').innerHTML = ''; ir('inicio'); }
 $('f-salir').addEventListener('click', salir);
 $('e-fin').addEventListener('click', salir);
+$('e-otra').addEventListener('click', async () => { try { const r = await entrar(); if (!r.ok) salir(); } catch (e) { salir(); } });
 $('a-enviar').addEventListener('click', async () => {
   const err = $('a-err'); err.textContent = '';
-  if (!ses || hijoSel < 0) { ir('acudiente'); return; }
-  const d = { accion: 'crear', cc: ses.cc, clave: ses.clave, hijo: hijoSel, desde: $('a-desde').value, hasta: $('a-hasta').value || $('a-desde').value, horaIni: $('a-hi').value, horaFin: $('a-hf').value, motivo: $('a-motivo').value, cert: $('a-cert').checked };
-  if (!d.desde) { err.textContent = 'Escoja la fecha inicial.'; return; }
+  if (!ses) { ir('acudiente'); return; }
+  const d = { accion: 'crear', usuario: ses.usuario, clave: ses.clave, hijo: $('a-hijo').value, desde: $('a-desde').value, hasta: $('a-hasta').value, horaIni: $('a-hi').value, horaFin: $('a-hf').value, motivo: $('a-motivo').value, cert: $('a-cert').checked, firmante: $('a-firmante').value };
+  if (d.hijo === '') { err.textContent = 'Seleccione el estudiante.'; return; }
+  if (!d.desde || !d.hasta) { err.textContent = 'Escoja la fecha inicial y la fecha final.'; return; }
   if (d.hasta < d.desde) { err.textContent = 'La fecha final no puede ser anterior a la inicial.'; return; }
-  if (d.desde === d.hasta && (d.horaIni || d.horaFin)) {
-    if (!d.horaIni || !d.horaFin) { err.textContent = 'Escriba la hora inicial y la hora final, o deje las dos vacías.'; return; }
-    if (d.horaFin <= d.horaIni) { err.textContent = 'La hora final debe ser posterior a la inicial.'; return; }
-  }
+  if (!d.horaIni || !d.horaFin) { err.textContent = 'Escriba la hora inicial y la hora final.'; return; }
+  if (d.desde === d.hasta && d.horaFin <= d.horaIni) { err.textContent = 'La hora final debe ser posterior a la inicial.'; return; }
   if (!d.motivo.trim()) { err.textContent = 'Escriba el motivo de la ausencia.'; return; }
-  if (!firmado) { err.textContent = 'Falta la firma del acudiente.'; return; }
+  if (!d.firmante.trim()) { err.textContent = 'Escriba el nombre de quien firma.'; return; }
+  if (!firmado) { err.textContent = 'Falta la firma.'; return; }
   d.firma = lz.toDataURL('image/png');
   const b = $('a-enviar'); b.disabled = true; b.textContent = 'Enviando…';
   try {
     const r = await api(d);
-    if (r.ok) { $('e-codigo').textContent = r.id; $('e-det').textContent = ses.hijos[hijoSel].nombre + ' · ' + r.dias; cx.clearRect(0, 0, lz.width, lz.height); firmado = false; ir('enviada'); }
+    if (r.ok) { $('e-codigo').textContent = r.id; $('e-det').textContent = ses.hijos[+d.hijo].nombre + ' · ' + r.dias; cx.clearRect(0, 0, lz.width, lz.height); firmado = false; ir('enviada'); }
     else err.textContent = r.error || 'No se pudo enviar.';
   } catch (e) { err.textContent = 'No se pudo enviar. Revise su conexión e intente de nuevo.'; }
   b.disabled = false; b.textContent = 'Enviar excusa';
@@ -259,8 +254,8 @@ function pintarK(L) {
   L = L.slice().sort((a, b) => orden[a.estado] - orden[b.estado]);
   const pend = L.filter(e => e.estado === 'pendiente').length;
   $('k-lista').innerHTML = '<div class="card"><h2>Excusas</h2><p class="dato">' + pend + ' pendiente(s) de visto bueno.</p></div>' + L.map(e =>
-    '<div class="card"><p>' + chip(e.estado) + ' <b>' + esc(e.id) + '</b></p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Ausencia:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Motivo:</b> ' + esc(e.motivo) + '</p><p class="dato"><b>Acudiente:</b> ' + esc(e.acudiente) + ' · c.c. ' + esc(e.cc) + '</p><p class="dato"><b>Certificación médica:</b> ' + (e.cert ? 'Sí' : 'No') + '</p><p class="dato"><b>Presentada:</b> ' + fecha(e.ts) + '</p>' +
-    (e.firma ? '<p class="dato"><b>Firma del acudiente:</b></p><img class="firma" alt="Firma del acudiente" src="' + esc(e.firma) + '">' : '<p class="dato"><b>Firma:</b> (dato de ejemplo, sin firma)</p>') +
+    '<div class="card"><p>' + chip(e.estado) + ' <b>' + esc(e.id) + '</b></p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Ausencia:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Motivo:</b> ' + esc(e.motivo) + '</p><p class="dato"><b>Presentada por:</b> ' + esc(e.acudiente) + (e.rol ? ' (' + esc(e.rol.toLowerCase()) + ')' : '') + ' · usuario ' + esc(e.cc) + '</p><p class="dato"><b>Certificación médica:</b> ' + (e.cert ? 'Sí' : 'No') + '</p><p class="dato"><b>Presentada:</b> ' + fecha(e.ts) + '</p>' +
+    (e.firma ? '<p class="dato"><b>Firma:</b></p><img class="firma" alt="Firma" src="' + esc(e.firma) + '">' : '<p class="dato"><b>Firma:</b> (dato de ejemplo, sin firma)</p>') +
     (e.estado === 'pendiente' ? '<div class="fila"><button class="ok" data-dec="1" data-id="' + esc(e.id) + '">Aprobar</button><button class="no" data-dec="0" data-id="' + esc(e.id) + '">No aprobar</button></div>' : '<p class="dato"><b>Decisión:</b> ' + fecha(e.decTs) + '</p>') + '</div>').join('');
   $('k-lista').querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', async () => {
     b.disabled = true;
