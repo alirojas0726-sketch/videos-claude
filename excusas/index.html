@@ -125,7 +125,7 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
     <p class="dato" id="e-det" style="text-align:center"></p>
     <a class="wa" id="e-wa" target="_blank" rel="noopener" style="display:none">Avisar a coordinación por WhatsApp</a>
     <p class="pista" id="e-wanota" style="display:none"><b>Falta un paso:</b> toque el botón verde y luego enviar en WhatsApp, para que coordinación se entere de inmediato.</p>
-    <p class="pista" id="e-fuera" style="display:none"><b>Su excusa quedó registrada.</b> Coordinación atiende de lunes a viernes, de 7:00 a. m. a 5:00 p. m. Para avisarle por WhatsApp, entre en ese horario a "Consultar excusas" y toque el botón verde.</p>
+    <p class="pista" id="e-fuera" style="display:none"><b>Su excusa quedó registrada.</b> Coordinación atiende de lunes a viernes, de 7:00 a. m. a 5:00 p. m., en días de clase (no en festivos ni en vacaciones). Para avisarle por WhatsApp, entre en ese horario a "Consultar excusas" y toque el botón verde.</p>
     <button class="volver" id="e-sinwa" type="button" style="display:none">No tengo WhatsApp</button>
     <div id="e-salidas">
       <button class="pri" id="e-otra" style="margin-top:12px">Volver al menú</button>
@@ -185,8 +185,15 @@ $('borrar').addEventListener('click', () => { cx.clearRect(0, 0, lz.width, lz.he
 let ses = null;
 const tarjeta = e => '<div class="card"><p>' + chip(e.estado) + ' <b>' + esc(e.id) + '</b></p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Ausencia:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Presentada:</b> ' + fecha(e.ts) + '</p>' + (e.decTs ? '<p class="dato"><b>Visto bueno:</b> ' + fecha(e.decTs) + '</p>' : '') + (e.nota ? '<p class="dato"><b>Nota:</b> ' + esc(e.nota) + '</p>' : '') + '</div>';
 function hoyBogota() { return new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10); }
-function enHorario() { const d = new Date(Date.now() - 5 * 3600000), dia = d.getUTCDay(), h = d.getUTCHours(); return dia >= 1 && dia <= 5 && h >= 7 && h < 17; }
-const HORARIO = 'lunes a viernes, de 7:00 a. m. a 5:00 p. m.';
+// Días sin atención de coordinación: festivos de Colombia y recesos estudiantiles del calendario académico 2027
+// de la Secretaría de Educación de Bucaramanga (Resolución 3218 de 2026). Actualizar cada año.
+const FESTIVOS = ['2026-12-08', '2026-12-25', '2027-01-01', '2027-01-11', '2027-03-22', '2027-03-25', '2027-03-26', '2027-05-10', '2027-05-31', '2027-06-07', '2027-07-05', '2027-07-20', '2027-08-16', '2027-10-18', '2027-11-01', '2027-11-15', '2027-12-08'];
+const RECESOS = [['2026-12-21', '2027-01-17'], ['2027-03-22', '2027-03-28'], ['2027-06-14', '2027-07-04'], ['2027-10-11', '2027-10-17'], ['2027-11-29', '2027-12-31']];
+function enHorario() {
+  const d = new Date(Date.now() - 5 * 3600000), dia = d.getUTCDay(), h = d.getUTCHours(), f = d.toISOString().slice(0, 10);
+  return dia >= 1 && dia <= 5 && h >= 7 && h < 17 && !FESTIVOS.includes(f) && !RECESOS.some(r => f >= r[0] && f <= r[1]);
+}
+const HORARIO = 'lunes a viernes, de 7:00 a. m. a 5:00 p. m., en días de clase';
 function h12(v) { const p = v.split(':'), h = +p[0]; return (h % 12 || 12) + ':' + p[1] + (h === 12 && p[1] === '00' ? ' m.' : h < 12 ? ' a. m.' : ' p. m.'); }
 function horario() {
   const h = ses && ses.hijos[+$('a-hijo').value];
