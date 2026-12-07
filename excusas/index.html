@@ -68,7 +68,7 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
     <p class="pista">Son el mismo usuario y la misma contraseña de la plataforma del colegio. La contraseña distingue mayúsculas y minúsculas.</p>
     <div class="err" id="l-err"></div>
     <button class="pri" id="l-entrar">Entrar</button>
-    <div class="demo"><b>Para la demostración:</b><br>Usuario 1001, contraseña MaEj482 (madre, dos hijos)<br>Usuario 1002, contraseña CAPR735 (padre, un hijo)<br>Usuario 1003, contraseña rode169 (acudiente, tres hijos)</div>
+    <div class="demo"><b>Para la demostración:</b><br>Usuario 1001, contraseña MaEj482 (madre, dos hijos)<br>Usuario 1002, contraseña CAPR735 (padre, tres hijos)<br>Usuario 1003, contraseña rode169 (acudiente, cinco hijos)</div>
   </div>
 </section>
 
@@ -174,11 +174,12 @@ $('borrar').addEventListener('click', () => { cx.clearRect(0, 0, lz.width, lz.he
 let ses = null;
 const tarjeta = e => '<div class="card"><p>' + chip(e.estado) + ' <b>' + esc(e.id) + '</b></p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Ausencia:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Presentada:</b> ' + fecha(e.ts) + '</p>' + (e.decTs ? '<p class="dato"><b>Visto bueno:</b> ' + fecha(e.decTs) + '</p>' : '') + (e.nota ? '<p class="dato"><b>Nota:</b> ' + esc(e.nota) + '</p>' : '') + '</div>';
 function hoyBogota() { return new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10); }
+function h12(v) { const p = v.split(':'), h = +p[0]; return (h % 12 || 12) + ':' + p[1] + (h === 12 && p[1] === '00' ? ' m.' : h < 12 ? ' a. m.' : ' p. m.'); }
 function horario() {
   const h = ses && ses.hijos[+$('a-hijo').value];
   if ($('a-hijo').value === '' || !h) { $('a-hi').value = ''; $('a-hf').value = ''; $('a-nota').textContent = ''; return; }
   $('a-hi').value = h.hi; $('a-hf').value = h.hf;
-  $('a-nota').textContent = h.hi ? 'Las horas salen con el horario de bachillerato (6:00 a. m. a 12:30 p. m.). Cámbielas si faltó solo una parte de la jornada.' : 'Escriba la hora en que empezó la ausencia y la hora en que terminó.';
+  $('a-nota').textContent = h.hi ? 'Las horas salen con el horario de clases del curso ' + h.curso + ' (' + h12(h.hi) + ' a ' + h12(h.hf) + '). Cámbielas si faltó solo una parte de la jornada.' : 'Escriba la hora en que empezó la ausencia y la hora en que terminó.';
 }
 $('a-hijo').addEventListener('change', horario);
 $('a-desde').addEventListener('change', () => { const d = $('a-desde').value; if (d && (!$('a-hasta').value || $('a-hasta').value < d)) $('a-hasta').value = d; $('a-hasta').min = d; });
