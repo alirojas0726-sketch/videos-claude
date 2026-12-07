@@ -43,6 +43,7 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
 .check input{width:22px;height:22px}
 .dos{display:flex;gap:10px}.dos>div{flex:1;min-width:0}
 .demo{background:#eef2ff;border-radius:8px;padding:8px 10px;font-size:13px;color:#2a3566;margin-top:12px}
+.wa{display:block;text-align:center;text-decoration:none;font-weight:600;background:#128c7e;color:#fff;border-radius:10px;padding:13px 16px;margin-top:12px}
 .vista{display:none}
 .vista.on{display:block}
 </style>
@@ -124,6 +125,8 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
     <p>Quedó pendiente del visto bueno de coordinación. La encuentra en "Consultar excusas" con este código:</p>
     <div class="codigo" id="e-codigo"></div>
     <p class="dato" id="e-det" style="text-align:center"></p>
+    <a class="wa" id="e-wa" target="_blank" rel="noopener" style="display:none">Avisar a coordinación por WhatsApp</a>
+    <p class="pista" id="e-wanota" style="display:none">Se abre WhatsApp con el mensaje listo. Solo falta tocar enviar.</p>
     <button class="pri" id="e-otra" style="margin-top:12px">Volver al menú</button>
     <button class="sec" id="e-fin" style="width:100%;margin-top:10px">Salir</button>
   </div>
@@ -195,6 +198,13 @@ function bloquearNombre(si) {
   $('a-fnota').textContent = si ? '' : 'Escríbalo una sola vez. El sistema lo recuerda para las próximas excusas.';
 }
 $('a-corregir').addEventListener('click', () => { bloquearNombre(false); $('a-firmante').focus(); });
+const BASE = location.origin + location.pathname;
+const waUrl = (num, texto) => 'https://wa.me/' + String(num || '').replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(texto);
+function avisoCoord(r, hijo, firmante) {
+  const hay = !!String(r.wa || '').replace(/[^0-9]/g, '');
+  $('e-wa').style.display = hay ? 'block' : 'none'; $('e-wanota').style.display = hay ? 'block' : 'none';
+  if (hay) $('e-wa').href = waUrl(r.wa, 'Buen día. Presenté una excusa de inasistencia.\n\nCódigo: ' + r.id + '\nEstudiante: ' + hijo.nombre + ' (curso ' + hijo.curso + ')\nAusencia: ' + r.dias + '\nPresentada por: ' + firmante + ' (' + ses.rol.toLowerCase() + ')\n\nQueda pendiente de visto bueno:\n' + BASE + '#coordinacion');
+}
 function quien() { return (ses.nombre ? ses.nombre + ' · ' : '') + ses.rol.toLowerCase() + ' · usuario ' + ses.usuario; }
 function pintarMenu() { $('m-quien').textContent = quien(); ir('menu'); }
 $('m-presentar').addEventListener('click', () => {
@@ -257,7 +267,7 @@ $('a-enviar').addEventListener('click', async () => {
   const b = $('a-enviar'); b.disabled = true; b.textContent = 'Enviando…';
   try {
     const r = await api(d);
-    if (r.ok) { $('e-codigo').textContent = r.id; $('e-det').textContent = ses.hijos[+d.hijo].nombre + ' · ' + r.dias; cx.clearRect(0, 0, lz.width, lz.height); firmado = false; ir('enviada'); }
+    if (r.ok) { $('e-codigo').textContent = r.id; $('e-det').textContent = ses.hijos[+d.hijo].nombre + ' · ' + r.dias; avisoCoord(r, ses.hijos[+d.hijo], d.firmante.trim()); cx.clearRect(0, 0, lz.width, lz.height); firmado = false; ir('enviada'); }
     else err.textContent = r.error || 'No se pudo enviar.';
   } catch (e) { err.textContent = 'No se pudo enviar. Revise su conexión e intente de nuevo.'; }
   b.disabled = false; b.textContent = 'Enviar excusa';
@@ -265,15 +275,22 @@ $('a-enviar').addEventListener('click', async () => {
 
 /* Coordinación */
 let claveK = '';
+const diaBogota = t => t ? new Date(new Date(t).getTime() - 5 * 3600000).toISOString().slice(0, 10) : '';
+const waDocente = e => waUrl('', '✅ Excusa aprobada por coordinación\n\nEstudiante: ' + e.estudiante + ' (curso ' + e.grado + ')\nAusencia: ' + e.dias + '\nCódigo: ' + e.id);
+function waResumen(L) {
+  const porCurso = {}; L.forEach(e => { (porCurso[e.grado] = porCurso[e.grado] || []).push(e); });
+  return waUrl('', '✅ Excusas aprobadas por coordinación hoy\n' + Object.keys(porCurso).map(c => '\nCurso ' + c + '\n' + porCurso[c].map(e => '• ' + e.estudiante + ': ' + e.dias).join('\n')).join('\n'));
+}
 function pintarK(L) {
   $('k-login').style.display = 'none';
   const orden = { pendiente: 0, aprobada: 1, 'no aprobada': 2 };
   L = L.slice().sort((a, b) => orden[a.estado] - orden[b.estado]);
   const pend = L.filter(e => e.estado === 'pendiente').length;
-  $('k-lista').innerHTML = '<div class="card"><h2>Excusas</h2><p class="dato">' + pend + ' pendiente(s) de visto bueno.</p></div>' + L.map(e =>
+  const hoy = L.filter(e => e.estado === 'aprobada' && diaBogota(e.decTs) === hoyBogota());
+  $('k-lista').innerHTML = '<div class="card"><h2>Excusas</h2><p class="dato">' + pend + ' pendiente(s) de visto bueno. ' + hoy.length + ' aprobada(s) hoy.</p>' + (hoy.length ? '<a class="wa" target="_blank" rel="noopener" href="' + esc(waResumen(hoy)) + '">Enviar resumen de hoy a docentes por WhatsApp</a>' : '') + '</div>' + L.map(e =>
     '<div class="card"><p>' + chip(e.estado) + ' <b>' + esc(e.id) + '</b></p><p class="dato"><b>Estudiante:</b> ' + esc(e.estudiante) + ' · ' + esc(e.grado) + '</p><p class="dato"><b>Ausencia:</b> ' + esc(e.dias) + '</p><p class="dato"><b>Motivo:</b> ' + esc(e.motivo) + '</p><p class="dato"><b>Presentada por:</b> ' + esc(e.acudiente) + (e.rol ? ' (' + esc(e.rol.toLowerCase()) + ')' : '') + ' · usuario ' + esc(e.cc) + '</p><p class="dato"><b>Certificación médica:</b> ' + (e.cert ? 'Sí' : 'No') + '</p><p class="dato"><b>Presentada:</b> ' + fecha(e.ts) + '</p>' +
     (e.firma ? '<p class="dato"><b>Firma:</b></p><img class="firma" alt="Firma" src="' + esc(e.firma) + '">' : '<p class="dato"><b>Firma:</b> (dato de ejemplo, sin firma)</p>') +
-    (e.estado === 'pendiente' ? '<div class="fila"><button class="ok" data-dec="1" data-id="' + esc(e.id) + '">Aprobar</button><button class="no" data-dec="0" data-id="' + esc(e.id) + '">No aprobar</button></div>' : '<p class="dato"><b>Decisión:</b> ' + fecha(e.decTs) + '</p>') + '</div>').join('');
+    (e.estado === 'pendiente' ? '<div class="fila"><button class="ok" data-dec="1" data-id="' + esc(e.id) + '">Aprobar</button><button class="no" data-dec="0" data-id="' + esc(e.id) + '">No aprobar</button></div>' : '<p class="dato"><b>Decisión:</b> ' + fecha(e.decTs) + '</p>' + (e.estado === 'aprobada' ? '<a class="wa" target="_blank" rel="noopener" href="' + esc(waDocente(e)) + '">Avisar a docentes por WhatsApp</a>' : '')) + '</div>').join('');
   $('k-lista').querySelectorAll('[data-dec]').forEach(b => b.addEventListener('click', async () => {
     b.disabled = true;
     try { const r = await api({ accion: 'decidir', clave: claveK, id: b.dataset.id, aprobar: b.dataset.dec === '1' }); if (r.ok) pintarK(r.excusas); } catch (e) { b.disabled = false; }
