@@ -90,7 +90,8 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
     <label for="a-motivo">Motivo de la ausencia</label><textarea id="a-motivo"></textarea>
     <div class="check"><input type="checkbox" id="a-cert"><label for="a-cert" style="margin:0;font-weight:400">Anexa certificación médica</label></div>
     <p class="pista">El estudiante se compromete a actualizarse en los temas estudiados y a presentar los trabajos y evaluaciones que se hayan efectuado durante su ausencia.</p>
-    <label for="a-firmante">Nombre de quien firma</label><input id="a-firmante" autocomplete="name">
+    <label for="a-firmante">Nombre completo de quien firma</label><input id="a-firmante" autocomplete="name">
+    <div class="pista"><span id="a-fnota"></span> <button class="volver" id="a-corregir" type="button">Corregir nombre</button></div>
     <label>Firma</label>
     <canvas id="lienzo" width="640" height="220"></canvas>
     <div class="pista">Firme con el dedo dentro del recuadro. <button class="volver" id="borrar" type="button">Borrar firma</button></div>
@@ -183,9 +184,15 @@ function horario() {
 }
 $('a-hijo').addEventListener('change', horario);
 $('a-desde').addEventListener('change', () => { const d = $('a-desde').value; if (d && (!$('a-hasta').value || $('a-hasta').value < d)) $('a-hasta').value = d; $('a-hasta').min = d; });
+function bloquearNombre(si) {
+  $('a-firmante').value = ses.nombre || ''; $('a-firmante').readOnly = si; $('a-firmante').style.background = si ? '#f1f3f7' : '#fff';
+  $('a-corregir').style.display = si ? 'inline' : 'none';
+  $('a-fnota').textContent = si ? '' : 'Escríbalo una sola vez. El sistema lo recuerda para las próximas excusas.';
+}
+$('a-corregir').addEventListener('click', () => { bloquearNombre(false); $('a-firmante').focus(); });
 function pintarForm(r) {
   $('a-quien').textContent = (ses.nombre ? ses.nombre + ' · ' : '') + ses.rol.toLowerCase() + ' · usuario ' + ses.usuario;
-  $('a-firmante').value = ses.nombre || ''; $('a-firmante').readOnly = !!ses.nombre; $('a-firmante').style.background = ses.nombre ? '#f1f3f7' : '#fff';
+  bloquearNombre(!!ses.nombre);
   $('a-hijo').innerHTML = (ses.hijos.length > 1 ? '<option value="">Seleccione…</option>' : '') + ses.hijos.map((h, i) => '<option value="' + i + '">' + esc(h.nombre) + ' · ' + esc(h.curso) + '</option>').join('');
   $('a-desde').value = hoyBogota(); $('a-hasta').value = hoyBogota(); $('a-hasta').min = hoyBogota();
   $('a-motivo').value = ''; $('a-cert').checked = false; $('a-err').textContent = '';
