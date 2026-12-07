@@ -53,10 +53,10 @@ canvas{width:100%;height:170px;border:2px dashed #9aa3b5;border-radius:10px;back
 <main>
 
 <section class="vista on" id="v-inicio">
-  <button class="grande" data-ir="acudiente">Soy padre, madre o acudiente<small>Presentar la excusa de un estudiante</small></button>
-  <button class="grande" data-ir="consulta">Consultar una excusa<small>Ver si ya fue aprobada, con el código</small></button>
-  <button class="grande" data-ir="coord">Soy coordinador<small>Dar el visto bueno a las excusas</small></button>
-  <button class="grande" data-ir="doc">Soy docente<small>Ver las excusas aprobadas por curso</small></button>
+  <button class="grande" data-modo="fam" data-ir="acudiente">Soy padre, madre o acudiente<small>Presentar la excusa de un estudiante</small></button>
+  <button class="grande" data-modo="fam" data-ir="consulta">Consultar una excusa<small>Ver si ya fue aprobada, con el código</small></button>
+  <button class="grande" data-modo="coord" data-ir="coord">Soy coordinador<small>Dar el visto bueno a las excusas</small></button>
+  <button class="grande" data-modo="doc" data-ir="doc">Soy docente<small>Ver las excusas aprobadas por curso</small></button>
 </section>
 
 <section class="vista" id="v-acudiente">
@@ -297,6 +297,16 @@ $('d-ver').addEventListener('click', async () => {
   } catch (e) { err.textContent = 'No se pudo consultar. Intente de nuevo.'; }
 });
 ajustar();
+
+/* Cada quien ve solo su entrada: padres en el enlace normal, coordinación con #coordinacion y docentes con #docentes. */
+function modo() { return location.hash === '#coordinacion' ? 'coord' : location.hash === '#docentes' ? 'doc' : 'fam'; }
+function aplicarModo() {
+  const m = modo();
+  document.querySelectorAll('#v-inicio [data-modo]').forEach(b => { b.style.display = b.dataset.modo === m ? '' : 'none'; });
+  ir(m === 'fam' ? 'inicio' : m);
+}
+window.addEventListener('hashchange', aplicarModo);
+aplicarModo();
 </script>
 </body>
 </html>
