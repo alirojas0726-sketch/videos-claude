@@ -304,18 +304,24 @@ function prog(n, f){
 }
 const dur = n => n.p ? Math.max(.35, n.L / 430) : Math.max(.5, (n.it.eq ? n.eqLen : n.it.text.length) * .07);
 
-const SKIN="#e8bd98", SKIN_D="#c9946d", SHIRT="#a9bfd8", SHIRT_D="#7f97b5", PANTS="#2f3a4c", HAIR="#2a2420", TIE="#c8102e";
+const SKIN="#e8bd98", SKIN_D="#c9946d", SHIRT="#9fb8d6", SHIRT_D="#6f8bb0", PANTS="#2f3a4c", HAIR="#2a2420", TIE="#c8102e";
 const P = {};
 function dibujarProfe(){
   profeG.innerHTML = ""; const g = el("g", {}, profeG); P.root = g;
   P.legL = el("g", {}, g); P.legR = el("g", {}, g);
   // pantalón del traje y zapatos
-  el("rect", {x:-42, y:660, width:38, height:208, rx:12, fill:"#263040"}, P.legR);
+  el("rect", {x:-42, y:648, width:38, height:220, rx:12, fill:"#263040"}, P.legR);
   el("ellipse", {cx:-30, cy:870, rx:28, ry:11, fill:"#111"}, P.legR);
-  el("rect", {x:2, y:660, width:38, height:208, rx:12, fill:PANTS}, P.legL);
+  el("rect", {x:2, y:648, width:38, height:220, rx:12, fill:PANTS}, P.legL);
   el("ellipse", {cx:14, cy:870, rx:28, ry:11, fill:"#111"}, P.legL);
   // saco delgado
-  el("path", {d:"M-58 502 Q-60 470 -26 462 L26 462 Q60 470 58 502 Q60 590 56 676 L-56 676 Q-60 590 -58 502 Z", fill:SHIRT}, g);
+  el("path", {d:"M-48 480 L48 480 L44 664 L-44 664 Z", fill:"#f6f7f9"}, g);
+  el("rect", {x:-44, y:646, width:88, height:14, rx:3, fill:"#3a2a20"}, g);
+  el("rect", {x:-7, y:647, width:14, height:12, rx:2, fill:"none", stroke:"#c9a227", "stroke-width":2.5}, g);
+  el("path", {d:"M-58 502 Q-60 470 -26 462 L-2 552 L0 598 Q-10 628 -22 650 L-50 650 Q-48 618 -45 588 Q-60 552 -58 502 Z", fill:SHIRT}, g);
+  el("path", {d:"M58 502 Q60 470 26 462 L2 552 L0 598 Q10 628 22 650 L50 650 Q48 618 45 588 Q60 552 58 502 Z", fill:SHIRT}, g);
+  el("path", {d:"M-44 590 Q-30 600 -16 594", fill:"none", stroke:SHIRT_D, "stroke-width":2.5, "stroke-linecap":"round"}, g);
+  el("path", {d:"M44 590 Q30 600 16 594", fill:"none", stroke:SHIRT_D, "stroke-width":2.5, "stroke-linecap":"round"}, g);
   // camisa blanca y corbata roja
   el("path", {d:"M-22 462 L0 548 L22 462 Z", fill:"#f6f7f9"}, g);
   el("path", {d:"M-8 466 L8 466 L5 481 L-5 481 Z", fill:"#9e0c24"}, g);
@@ -323,12 +329,11 @@ function dibujarProfe(){
   el("line", {x1:-3, y1:500, x2:6, y2:510, stroke:"#9e0c24", "stroke-width":2}, g);
   el("line", {x1:-6, y1:526, x2:8, y2:540, stroke:"#9e0c24", "stroke-width":2}, g);
   // solapas, bolsillo y botones
-  el("path", {d:"M-24 462 L-2 552 L-14 504 L-34 490 Z", fill:SHIRT_D}, g);
-  el("path", {d:"M24 462 L2 552 L14 504 L34 490 Z", fill:SHIRT_D}, g);
+  el("path", {d:"M-24 462 L-2 552 L-16 512 L-38 496 L-30 488 Z", fill:SHIRT_D}, g);
+  el("path", {d:"M24 462 L2 552 L16 512 L38 496 L30 488 Z", fill:SHIRT_D}, g);
   el("path", {d:"M24 524 L46 522", stroke:SHIRT_D, "stroke-width":3, "stroke-linecap":"round"}, g);
   el("path", {d:"M28 524 L31 515 L35 523 L40 516 L42 523", fill:"#f6f7f9"}, g);
-  el("circle", {cx:0, cy:604, r:4, fill:"#0d1322"}, g);
-  el("circle", {cx:0, cy:642, r:4, fill:"#0d1322"}, g);
+  el("circle", {cx:0, cy:597, r:5, fill:"#1a2333"}, g);
   // brazo que cuelga, con puño de camisa
   el("path", {d:"M46 500 Q66 560 62 650", stroke:SHIRT_D, "stroke-width":34, fill:"none", "stroke-linecap":"round"}, g);
   el("path", {d:"M46 500 Q66 560 62 650", stroke:SHIRT, "stroke-width":27, fill:"none", "stroke-linecap":"round"}, g);
