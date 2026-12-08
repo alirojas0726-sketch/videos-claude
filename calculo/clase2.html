@@ -310,13 +310,12 @@ function dibujarProfe(){
   el("rect", {x:2, y:648, width:38, height:220, rx:12, fill:PANTS}, P.legL);
   el("ellipse", {cx:14, cy:870, rx:28, ry:11, fill:"#111"}, P.legL);
   // saco delgado
-  el("path", {d:"M-48 480 L48 480 L44 664 L-44 664 Z", fill:"#f6f7f9"}, g);
-  el("rect", {x:-44, y:646, width:88, height:14, rx:3, fill:"#3a2a20"}, g);
-  el("rect", {x:-7, y:647, width:14, height:12, rx:2, fill:"none", stroke:"#c9a227", "stroke-width":2.5}, g);
-  el("path", {d:"M-58 502 Q-60 470 -26 462 L-2 552 L0 598 Q-10 628 -22 650 L-50 650 Q-48 618 -45 588 Q-60 552 -58 502 Z", fill:SHIRT}, g);
-  el("path", {d:"M58 502 Q60 470 26 462 L2 552 L0 598 Q10 628 22 650 L50 650 Q48 618 45 588 Q60 552 58 502 Z", fill:SHIRT}, g);
-  el("path", {d:"M-44 590 Q-30 600 -16 594", fill:"none", stroke:SHIRT_D, "stroke-width":2.5, "stroke-linecap":"round"}, g);
-  el("path", {d:"M44 590 Q30 600 16 594", fill:"none", stroke:SHIRT_D, "stroke-width":2.5, "stroke-linecap":"round"}, g);
+    el("path", {d:"M-60 502 Q-62 470 -26 462 L-1 552 L1 650 Q-2 656 -6 658 L-55 658 Q-54 620 -51 588 Q-62 552 -60 502 Z", fill:SHIRT}, g);
+  el("path", {d:"M60 502 Q62 470 26 462 L1 552 L-1 650 Q2 656 6 658 L55 658 Q54 620 51 588 Q62 552 60 502 Z", fill:SHIRT}, g);
+  el("rect", {x:-4, y:548, width:8, height:108, fill:SHIRT}, g);
+  el("line", {x1:0, y1:600, x2:0, y2:654, stroke:SHIRT_D, "stroke-width":1.5}, g);
+  el("path", {d:"M-48 590 Q-32 600 -16 594", fill:"none", stroke:SHIRT_D, "stroke-width":2.5, "stroke-linecap":"round"}, g);
+  el("path", {d:"M48 590 Q32 600 16 594", fill:"none", stroke:SHIRT_D, "stroke-width":2.5, "stroke-linecap":"round"}, g);
   // camisa blanca y corbata roja
   el("path", {d:"M-22 462 L0 548 L22 462 Z", fill:"#f6f7f9"}, g);
   el("path", {d:"M-8 466 L8 466 L5 481 L-5 481 Z", fill:"#9e0c24"}, g);
