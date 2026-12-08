@@ -20,6 +20,8 @@ html,body,#n8n-chat{height:100%;margin:0}
 .chat-header h1{font-size:1.25em!important;line-height:1.2!important;margin:0!important}
 .chat-header p{font-size:.8em!important;margin:2px 0 0 0!important}
 .chat-message img{max-width:100%!important;height:auto!important}
+.escuchar{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 14px;border:0;border-radius:999px;background:#1b3a7a;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.escuchar.on{background:#c8102e}
 </style>
 </head>
 <body>
@@ -45,6 +47,51 @@ new MutationObserver(() => {
     if (vistos.has(a)) return; vistos.add(a);
     setTimeout(() => { location.href = a.href; }, 600);
   });
+}).observe(document.body, { childList: true, subtree: true });
+
+// Tutor con sonido: botón para que el celular lea la respuesta en voz alta.
+const habla = 'speechSynthesis' in window;
+let vozEs = null;
+function elegirVoz() {
+  const vs = speechSynthesis.getVoices().filter(v => /^es/i.test(v.lang));
+  vozEs = vs.find(v => /es[-_]CO/i.test(v.lang)) || vs.find(v => /es[-_](MX|US|419)/i.test(v.lang)) || vs[0] || null;
+}
+if (habla) { elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
+function paraLeer(el) {
+  const c = el.cloneNode(true);
+  c.querySelectorAll('img, .escuchar').forEach(x => x.remove());
+  let t = c.innerText.replace(/Escribe 0 para salir del tutor\.?/i, '');
+  t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ')
+    .replace(/sen⁻¹/g, 'seno inverso de ').replace(/cos⁻¹/g, 'coseno inverso de ').replace(/tan⁻¹/g, 'tangente inversa de ')
+    .replace(/\bsen\b/g, 'seno').replace(/\bcos\b/g, 'coseno').replace(/\btan\b/g, 'tangente')
+    .replace(/([a-zA-Z0-9)])²/g, '$1 al cuadrado').replace(/([a-zA-Z0-9)])³/g, '$1 al cubo').replace(/([a-zA-Z0-9)])⁴/g, '$1 a la cuarta')
+    .replace(/√\s*/g, 'raíz de ').replace(/θ/g, 'theta').replace(/α/g, 'alfa').replace(/β/g, 'beta').replace(/π/g, 'pi')
+    .replace(/×/g, ' por ').replace(/÷/g, ' dividido ').replace(/\s=\s/g, ' es igual a ').replace(/\s−\s|\s-\s/g, ' menos ').replace(/\s\+\s/g, ' más ')
+    .replace(/(\d)\s*\/\s*(\d)/g, '$1 sobre $2').replace(/→/g, ', entonces ').replace(/°/g, ' grados').replace(/y′/g, 'y prima');
+  return t.replace(/\s+/g, ' ').trim();
+}
+let botonActivo = null;
+function parar() { if (habla) speechSynthesis.cancel(); if (botonActivo) { botonActivo.classList.remove('on'); botonActivo.textContent = '🔊 Escuchar'; botonActivo = null; } }
+function ponerBoton(msg) {
+  if (msg.dataset.voz) return;
+  const txt = msg.innerText || '';
+  if (!/salir del tutor/i.test(txt) || txt.length < 80) return;
+  msg.dataset.voz = '1';
+  const b = document.createElement('button');
+  b.className = 'escuchar'; b.type = 'button'; b.textContent = '🔊 Escuchar';
+  b.addEventListener('click', () => {
+    if (botonActivo === b) { parar(); return; }
+    parar();
+    const u = new SpeechSynthesisUtterance(paraLeer(msg));
+    u.lang = vozEs ? vozEs.lang : 'es-CO'; if (vozEs) u.voice = vozEs; u.rate = 0.95;
+    u.onend = u.onerror = () => { if (botonActivo === b) parar(); };
+    botonActivo = b; b.classList.add('on'); b.textContent = '⏹ Detener';
+    speechSynthesis.speak(u);
+  });
+  msg.appendChild(b);
+}
+if (habla) new MutationObserver(() => {
+  document.querySelectorAll('.chat-message-from-bot').forEach(ponerBoton);
 }).observe(document.body, { childList: true, subtree: true });
 
 </script>
