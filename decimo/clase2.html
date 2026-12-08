@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>body{margin:0}</style>
+<style>body{margin:0}#cajaVoz{display:none!important}
+</style>
 </head>
 <body>
 <title>Teorema de Pitágoras</title>
@@ -517,11 +518,28 @@ function cargarVoces(){
 }
 function vozEs(){ return voces.find(v => v.name === vozElegida) || voces[0] || null; }
 if (hayVoz){ cargarVoces(); try { speechSynthesis.onvoiceschanged = cargarVoces; } catch (e) {} setTimeout(cargarVoces, 800); }
-function hablar(texto){
+const VOZ_API = "https://blissful-zinnia-109007.hostingersite.com/webhook/voz";
+let audioProfe = null, turnoVoz = 0;
+/* Callar: detiene la voz del profe y la del celular */
+function callar(){ turnoVoz++; if (audioProfe){ try { audioProfe.pause(); } catch (e) {} audioProfe = null; } try { speechSynthesis.cancel(); } catch (e) {} }
+/* Voz del celular: solo si falla la voz del profe */
+function vozCelular(texto){
   if (!hayVoz) return;
-  try { speechSynthesis.cancel(); } catch (e) {}
-  if (!vozOn || !texto) return;
   try { const u = new SpeechSynthesisUtterance(texto); const v = vozEs(); if (v) u.voice = v; u.lang = v ? v.lang : "es-CO"; u.rate = .95; if (!HOMBRES.test(v ? v.name : "")) u.pitch = .8; speechSynthesis.speak(u); } catch (e) {}
+}
+/* Hablar con la voz del Profe Alirio (HeyGen); el audio de cada texto se genera una sola vez y queda guardado */
+async function hablar(texto){
+  callar();
+  if (!vozOn || !texto) return;
+  const t = turnoVoz;
+  try {
+    const r = await fetch(VOZ_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ texto, fijo: true }) });
+    const j = await r.json();
+    if (t !== turnoVoz) return;
+    if (!j.ok || !j.url) throw new Error("sin audio");
+    audioProfe = new Audio(j.url);
+    await audioProfe.play();
+  } catch (e) { if (t === turnoVoz) vozCelular(texto); }
 }
 function ajustarSubrayado(){ try { const w = $("titulo").getComputedTextLength(); $("subraya").setAttribute("x2", 80 + Math.min(w, 1200)); } catch (e) {} }
 function mostrar(n){
@@ -560,9 +578,9 @@ $("verResp").onclick = () => {
 };
 $("voz").onclick = () => {
   vozOn = !vozOn; $("voz").setAttribute("aria-pressed", vozOn); $("voz").textContent = vozOn ? "🔊 Voz activada" : "🔇 Voz apagada";
-  if (!vozOn){ try { speechSynthesis.cancel(); } catch (e) {} }
+  if (!vozOn){ callar(); }
 };
-if (!hayVoz){ $("voz").hidden = true; $("repetir").hidden = true; }
+
 document.addEventListener("keydown", e => {
   if (!$("inicio").hidden) return;
   if (e.key === "ArrowRight" && !$("siguiente").disabled) $("siguiente").click();
@@ -584,7 +602,7 @@ const SALON = /[?&]salon\b/.test(location.search);
 if (SALON){
   document.body.classList.add("salon");
   document.querySelectorAll(".volver").forEach(x => x.href = "index.html#salon");
-  $("detener").onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} if (k >= 0 && $("inicio").hidden){ const lam = LAMINAS[k];
+  $("detener").onclick = () => { callar(); if (k >= 0 && $("inicio").hidden){ const lam = LAMINAS[k];
       if ($("verResp").disabled && lam.resp) mostrarLamina({titulo:lam.titulo, pag:lam.pag, base:[...(lam.base || []), ...lam.items], items:lam.resp}, false); else mostrarLamina(k, false); } };
   $("repetirLam").onclick = () => { if ($("inicio").hidden) mostrar(k); };
   $("verTexto").onclick = () => { const on = document.body.classList.toggle("texto"); $("verTexto").setAttribute("aria-pressed", on); };
@@ -594,7 +612,7 @@ if (SALON){
     if (e.key === " " && $("inicio").hidden){ e.preventDefault(); $("detener").click(); }
   });
 }
-if (!SALON) $("detener").onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} if ($("inicio").hidden){ const lam = LAMINAS[k];
+if (!SALON) $("detener").onclick = () => { callar(); if ($("inicio").hidden){ const lam = LAMINAS[k];
   if ($("verResp").disabled && lam.resp) mostrarLamina({titulo:lam.titulo, pag:lam.pag, base:[...(lam.base || []), ...lam.items], items:lam.resp}, false); else mostrarLamina(k, false); } };
 /* Primer cuadro: la portada dibujada y el profe en reposo, listo para empezar */
 dibujarProfe(); mostrarLamina(0, false); ajustarSubrayado();
