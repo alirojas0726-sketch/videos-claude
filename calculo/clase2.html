@@ -299,18 +299,18 @@ function prog(n, f){
 }
 const dur = n => n.p ? Math.max(.35, n.L / 430) : Math.max(.5, (n.it.eq ? n.eqLen : n.it.text.length) * .07);
 
-const SKIN="#e8bd98", SKIN_D="#c9946d", SHIRT="#22314f", SHIRT_D="#151f36", PANTS="#22314f", HAIR="#2a2420", TIE="#c8102e";
+const SKIN="#e8bd98", SKIN_D="#c9946d", SHIRT="#a9bfd8", SHIRT_D="#7f97b5", PANTS="#2f3a4c", HAIR="#2a2420", TIE="#c8102e";
 const P = {};
 function dibujarProfe(){
   profeG.innerHTML = ""; const g = el("g", {}, profeG); P.root = g;
   P.legL = el("g", {}, g); P.legR = el("g", {}, g);
   // pantalón del traje y zapatos
-  el("rect", {x:-36, y:700, width:30, height:168, rx:10, fill:"#1c2842"}, P.legR);
-  el("ellipse", {cx:-28, cy:870, rx:26, ry:10, fill:"#111"}, P.legR);
-  el("rect", {x:4, y:700, width:30, height:168, rx:10, fill:PANTS}, P.legL);
-  el("ellipse", {cx:12, cy:870, rx:26, ry:10, fill:"#111"}, P.legL);
+  el("rect", {x:-42, y:660, width:38, height:208, rx:12, fill:"#263040"}, P.legR);
+  el("ellipse", {cx:-30, cy:870, rx:28, ry:11, fill:"#111"}, P.legR);
+  el("rect", {x:2, y:660, width:38, height:208, rx:12, fill:PANTS}, P.legL);
+  el("ellipse", {cx:14, cy:870, rx:28, ry:11, fill:"#111"}, P.legL);
   // saco delgado
-  el("path", {d:"M-58 502 Q-60 470 -26 462 L26 462 Q60 470 58 502 Q60 612 54 718 L-54 718 Q-60 612 -58 502 Z", fill:SHIRT}, g);
+  el("path", {d:"M-58 502 Q-60 470 -26 462 L26 462 Q60 470 58 502 Q60 590 56 676 L-56 676 Q-60 590 -58 502 Z", fill:SHIRT}, g);
   // camisa blanca y corbata roja
   el("path", {d:"M-22 462 L0 548 L22 462 Z", fill:"#f6f7f9"}, g);
   el("path", {d:"M-8 466 L8 466 L5 481 L-5 481 Z", fill:"#9e0c24"}, g);
@@ -323,7 +323,7 @@ function dibujarProfe(){
   el("path", {d:"M24 524 L46 522", stroke:SHIRT_D, "stroke-width":3, "stroke-linecap":"round"}, g);
   el("path", {d:"M28 524 L31 515 L35 523 L40 516 L42 523", fill:"#f6f7f9"}, g);
   el("circle", {cx:0, cy:604, r:4, fill:"#0d1322"}, g);
-  el("circle", {cx:0, cy:644, r:4, fill:"#0d1322"}, g);
+  el("circle", {cx:0, cy:642, r:4, fill:"#0d1322"}, g);
   // brazo que cuelga, con puño de camisa
   el("path", {d:"M46 500 Q66 560 62 650", stroke:SHIRT_D, "stroke-width":34, fill:"none", "stroke-linecap":"round"}, g);
   el("path", {d:"M46 500 Q66 560 62 650", stroke:SHIRT, "stroke-width":27, fill:"none", "stroke-linecap":"round"}, g);
@@ -337,10 +337,9 @@ function dibujarProfe(){
   el("path", {d:"M-40 434 Q-22 452 6 440", fill:"none", stroke:SKIN_D, "stroke-width":2.5, "stroke-linecap":"round"}, g);
   el("ellipse", {cx:-42, cy:412, rx:9, ry:6, fill:"#e89c80", opacity:.45}, g);
   el("path", {d:"M-52 394 Q-62 408 -48 412", fill:"none", stroke:SKIN_D, "stroke-width":3, "stroke-linecap":"round"}, g);
-  // pelo corto y peinado, algo de canas en la sien
+  // pelo corto y peinado
   el("path", {d:"M-56 384 Q-62 330 -18 324 Q12 316 36 332 Q54 346 48 386 Q44 368 38 362 Q32 348 16 350 Q-2 344 -18 350 Q-36 348 -48 360 Q-54 370 -56 384 Z", fill:HAIR}, g);
   el("path", {d:"M-30 338 Q-4 330 26 338", fill:"none", stroke:"#4a413a", "stroke-width":3, "stroke-linecap":"round"}, g);
-  el("path", {d:"M36 360 Q48 370 47 390 Q42 376 36 372 Z", fill:"#9a948e"}, g);
   // cejas, gafas, ojos y sonrisa
   el("path", {d:"M-58 369 Q-49 364 -40 369", fill:"none", stroke:HAIR, "stroke-width":3.5, "stroke-linecap":"round"}, g);
   el("path", {d:"M-28 367 Q-15 361 -2 367", fill:"none", stroke:HAIR, "stroke-width":3.5, "stroke-linecap":"round"}, g);
