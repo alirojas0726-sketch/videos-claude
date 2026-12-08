@@ -38,6 +38,15 @@ createChat({
   initialMessages: ['👋 Hola, profe. Este es el asistente para **docentes**.  \n\n🔒 Escribe la clave de docentes.'],
   enableStreaming: false,
 });
+// Si el bot manda el calendario, se abre de una vez.
+const vistos = new WeakSet();
+new MutationObserver(() => {
+  document.querySelectorAll('.chat-message-from-bot a[href*="calendario-2027"]').forEach(a => {
+    if (vistos.has(a)) return; vistos.add(a);
+    setTimeout(() => { location.href = a.href; }, 600);
+  });
+}).observe(document.body, { childList: true, subtree: true });
+
 </script>
 </body>
 </html>
