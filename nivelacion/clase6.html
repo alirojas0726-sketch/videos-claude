@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<style>body{margin:0}</style>
+<style>body{margin:0}#cajaVoz{display:none!important}
+</style>
 </head>
 <body>
 <title>Operaciones con números enteros</title>
@@ -304,61 +305,80 @@ function prog(n, f){
 }
 const dur = n => n.p ? Math.max(.35, n.L / 430) : Math.max(.5, (n.it.eq ? n.eqLen : n.it.text.length) * .07);
 
-const SKIN="#e2b48f", SKIN_D="#c9946d", SHIRT="#2f6fd0", SHIRT_D="#244f97", PANTS="#2b3340", HAIR="#231f1d";
+const SKIN="#e8bd98", SKIN_D="#c9946d", SHIRT="#9fb8d6", SHIRT_D="#6f8bb0", PANTS="#2f3a4c", HAIR="#2a2420", TIE="#c8102e";
 const P = {};
 function dibujarProfe(){
   profeG.innerHTML = ""; const g = el("g", {}, profeG); P.root = g;
-  const b = el("g", {}, g);
   P.legL = el("g", {}, g); P.legR = el("g", {}, g);
-  el("rect", {x:-48, y:700, width:42, height:170, rx:16, fill:PANTS}, P.legR);
-  el("ellipse", {cx:-36, cy:872, rx:34, ry:12, fill:"#15191f"}, P.legR);
-  el("rect", {x:6, y:700, width:42, height:170, rx:16, fill:"#353f4f"}, P.legL);
-  el("ellipse", {cx:16, cy:872, rx:34, ry:12, fill:"#15191f"}, P.legL);
-  el("path", {d:"M-80 505 Q-84 466 -36 458 L36 458 Q80 466 80 505 Q82 610 72 712 L-72 712 Q-82 610 -80 505 Z", fill:SHIRT}, g);
-  el("path", {d:"M-76 690 L74 690 L72 716 L-72 716 Z", fill:"#1b2330"}, g);
-  el("path", {d:"M-28 460 L-8 494 L12 460 Z", fill:"#f4f6f8"}, g);
-  el("path", {d:"M-8 494 Q-24 590 -22 684", fill:"none", stroke:SHIRT_D, "stroke-width":3}, g);
-  // brazo izquierdo: cuelga al costado, con borde para que se distinga del cuerpo
-  el("path", {d:"M62 496 Q96 560 94 660", stroke:SHIRT_D, "stroke-width":42, fill:"none", "stroke-linecap":"round"}, g);
-  el("path", {d:"M62 496 Q96 560 94 660", stroke:SHIRT, "stroke-width":34, fill:"none", "stroke-linecap":"round"}, g);
-  el("rect", {x:76, y:654, width:36, height:12, rx:5, fill:"#f4f6f8"}, g);
-  el("ellipse", {cx:94, cy:684, rx:18, ry:21, fill:SKIN, stroke:SKIN_D, "stroke-width":2.5}, g);
-  [82, 90, 98, 106].forEach((x, i) => el("ellipse", {cx:x, cy:702 + (i === 0 || i === 3 ? -3 : 0), rx:5, ry:10, fill:SKIN, stroke:SKIN_D, "stroke-width":2}, g));
-  el("ellipse", {cx:94, cy:684, rx:17, ry:17, fill:SKIN}, g);
-  el("ellipse", {cx:77, cy:688, rx:6, ry:9, fill:SKIN, stroke:SKIN_D, "stroke-width":2, transform:"rotate(25 77 688)"}, g);
-  el("rect", {x:-28, y:422, width:44, height:46, rx:14, fill:SKIN_D}, g);
-  el("ellipse", {cx:-6, cy:390, rx:62, ry:66, fill:SKIN}, g);
-  el("path", {d:"M-52 440 Q-24 462 8 446", fill:"none", stroke:SKIN_D, "stroke-width":3, "stroke-linecap":"round"}, g);
-  el("ellipse", {cx:-44, cy:414, rx:12, ry:8, fill:"#e8a07f", opacity:.55}, g);
-  el("ellipse", {cx:52, cy:396, rx:11, ry:17, fill:SKIN_D}, g);
-  el("path", {d:"M-66 392 Q-82 410 -64 420", fill:SKIN, stroke:SKIN_D, "stroke-width":3}, g);
-  el("path", {d:"M-64 372 Q-72 314 -22 314 Q-4 296 20 312 Q52 308 62 340 Q74 368 60 400 Q56 378 46 372 Q40 350 24 352 Q8 340 -8 352 Q-24 340 -38 352 Q-56 350 -64 372 Z", fill:HAIR}, g);
-  el("rect", {x:-62, y:375, width:26, height:22, rx:5, fill:"rgba(200,225,255,.35)", stroke:"#1b1b1b", "stroke-width":3.5}, g);
-  el("rect", {x:-28, y:374, width:36, height:24, rx:5, fill:"rgba(200,225,255,.35)", stroke:"#1b1b1b", "stroke-width":3.5}, g);
-  el("line", {x1:-36, y1:384, x2:-28, y2:384, stroke:"#1b1b1b", "stroke-width":3}, g);
-  el("line", {x1:8, y1:382, x2:40, y2:386, stroke:"#1b1b1b", "stroke-width":3}, g);
-  el("circle", {cx:-50, cy:387, r:3.5, fill:"#1b1b1b"}, g);
-  el("circle", {cx:-12, cy:387, r:4, fill:"#1b1b1b"}, g);
-  el("path", {d:"M-46 424 Q-28 438 -10 424", fill:"none", stroke:"#7a3b2b", "stroke-width":4, "stroke-linecap":"round"}, g);
-  el("circle", {cx:-2, cy:420, r:3, fill:SKIN_D}, g);
-  P.upO = el("line", {stroke:SHIRT_D, "stroke-width":46, "stroke-linecap":"round"}, g);
-  P.foreO = el("line", {stroke:SHIRT_D, "stroke-width":41, "stroke-linecap":"round"}, g);
-  P.up = el("line", {stroke:SHIRT, "stroke-width":38, "stroke-linecap":"round"}, g);
-  P.fore = el("line", {stroke:SHIRT, "stroke-width":33, "stroke-linecap":"round"}, g);
-  P.cuff = el("circle", {r:16, fill:"#f4f6f8"}, g);
-  P.pencil = el("line", {stroke:"#f2b705", "stroke-width":9, "stroke-linecap":"round"}, g);
-  P.tipp = el("circle", {r:4, fill:"#333"}, g);
-  P.hand = el("circle", {r:19, fill:SKIN, stroke:SKIN_D, "stroke-width":2.5}, g);
-  P.thumb = el("ellipse", {rx:9, ry:6, fill:SKIN, stroke:SKIN_D, "stroke-width":2}, g);
-  P.dedos = [0, 1, 2, 3].map(() => el("ellipse", {rx:10, ry:5, fill:SKIN, stroke:SKIN_D, "stroke-width":2}, g));
+  // pantalón del traje y zapatos
+  el("rect", {x:-42, y:648, width:38, height:220, rx:12, fill:"#263040"}, P.legR);
+  el("ellipse", {cx:-30, cy:870, rx:28, ry:11, fill:"#111"}, P.legR);
+  el("rect", {x:2, y:648, width:38, height:220, rx:12, fill:PANTS}, P.legL);
+  el("ellipse", {cx:14, cy:870, rx:28, ry:11, fill:"#111"}, P.legL);
+  // saco delgado
+    el("path", {d:"M-60 502 Q-62 470 -26 462 L-1 552 L1 650 Q-2 656 -6 658 L-55 658 Q-54 620 -51 588 Q-62 552 -60 502 Z", fill:SHIRT}, g);
+  el("path", {d:"M60 502 Q62 470 26 462 L1 552 L-1 650 Q2 656 6 658 L55 658 Q54 620 51 588 Q62 552 60 502 Z", fill:SHIRT}, g);
+  el("rect", {x:-4, y:548, width:8, height:108, fill:SHIRT}, g);
+  el("line", {x1:0, y1:600, x2:0, y2:654, stroke:SHIRT_D, "stroke-width":1.5}, g);
+  el("path", {d:"M-48 590 Q-32 600 -16 594", fill:"none", stroke:SHIRT_D, "stroke-width":2.5, "stroke-linecap":"round"}, g);
+  el("path", {d:"M48 590 Q32 600 16 594", fill:"none", stroke:SHIRT_D, "stroke-width":2.5, "stroke-linecap":"round"}, g);
+  // camisa blanca y corbata roja
+  el("path", {d:"M-22 462 L0 548 L22 462 Z", fill:"#f6f7f9"}, g);
+  el("path", {d:"M-8 466 L8 466 L5 481 L-5 481 Z", fill:"#9e0c24"}, g);
+  el("path", {d:"M-5 481 L5 481 L11 556 L0 570 L-11 556 Z", fill:TIE}, g);
+  el("line", {x1:-3, y1:500, x2:6, y2:510, stroke:"#9e0c24", "stroke-width":2}, g);
+  el("line", {x1:-6, y1:526, x2:8, y2:540, stroke:"#9e0c24", "stroke-width":2}, g);
+  // solapas, bolsillo y botones
+  el("path", {d:"M-24 462 L-2 552 L-16 512 L-38 496 L-30 488 Z", fill:SHIRT_D}, g);
+  el("path", {d:"M24 462 L2 552 L16 512 L38 496 L30 488 Z", fill:SHIRT_D}, g);
+  el("path", {d:"M24 524 L46 522", stroke:SHIRT_D, "stroke-width":3, "stroke-linecap":"round"}, g);
+  el("path", {d:"M28 524 L31 515 L35 523 L40 516 L42 523", fill:"#f6f7f9"}, g);
+  el("circle", {cx:0, cy:597, r:5, fill:"#1a2333"}, g);
+  // brazo que cuelga, con puño de camisa
+  el("path", {d:"M46 500 Q66 560 62 650", stroke:SHIRT_D, "stroke-width":34, fill:"none", "stroke-linecap":"round"}, g);
+  el("path", {d:"M46 500 Q66 560 62 650", stroke:SHIRT, "stroke-width":27, fill:"none", "stroke-linecap":"round"}, g);
+  el("rect", {x:49, y:646, width:26, height:9, rx:4, fill:"#f6f7f9"}, g);
+  [55, 61, 67, 73].forEach((x, i) => el("ellipse", {cx:x - 2, cy:684 + (i === 0 || i === 3 ? -3 : 0), rx:4, ry:8, fill:SKIN, stroke:SKIN_D, "stroke-width":1.8}, g));
+  el("ellipse", {cx:62, cy:670, rx:14, ry:15, fill:SKIN, stroke:SKIN_D, "stroke-width":2}, g);
+  // cuello y cabeza
+  el("rect", {x:-20, y:428, width:32, height:40, rx:10, fill:SKIN_D}, g);
+  el("ellipse", {cx:-6, cy:392, rx:50, ry:58, fill:SKIN}, g);
+  el("ellipse", {cx:42, cy:398, rx:9, ry:14, fill:SKIN_D}, g);
+  el("path", {d:"M-40 434 Q-22 452 6 440", fill:"none", stroke:SKIN_D, "stroke-width":2.5, "stroke-linecap":"round"}, g);
+  el("ellipse", {cx:-42, cy:412, rx:9, ry:6, fill:"#e89c80", opacity:.45}, g);
+  el("path", {d:"M-52 394 Q-62 408 -48 412", fill:"none", stroke:SKIN_D, "stroke-width":3, "stroke-linecap":"round"}, g);
+  // pelo corto y peinado
+  el("path", {d:"M-56 384 Q-62 330 -18 324 Q12 316 36 332 Q54 346 48 386 Q44 368 38 362 Q32 348 16 350 Q-2 344 -18 350 Q-36 348 -48 360 Q-54 370 -56 384 Z", fill:HAIR}, g);
+  el("path", {d:"M-30 338 Q-4 330 26 338", fill:"none", stroke:"#4a413a", "stroke-width":3, "stroke-linecap":"round"}, g);
+  // cejas, gafas, ojos y sonrisa
+  el("path", {d:"M-58 369 Q-49 364 -40 369", fill:"none", stroke:HAIR, "stroke-width":3.5, "stroke-linecap":"round"}, g);
+  el("path", {d:"M-28 367 Q-15 361 -2 367", fill:"none", stroke:HAIR, "stroke-width":3.5, "stroke-linecap":"round"}, g);
+  el("rect", {x:-60, y:376, width:24, height:20, rx:6, fill:"rgba(200,225,255,.3)", stroke:"#1b1b1b", "stroke-width":3}, g);
+  el("rect", {x:-30, y:375, width:32, height:22, rx:6, fill:"rgba(200,225,255,.3)", stroke:"#1b1b1b", "stroke-width":3}, g);
+  el("line", {x1:-36, y1:384, x2:-30, y2:384, stroke:"#1b1b1b", "stroke-width":3}, g);
+  el("line", {x1:2, y1:382, x2:36, y2:386, stroke:"#1b1b1b", "stroke-width":3}, g);
+  el("circle", {cx:-48, cy:387, r:3.5, fill:"#1b1b1b"}, g);
+  el("circle", {cx:-13, cy:387, r:4, fill:"#1b1b1b"}, g);
+  el("path", {d:"M-44 418 Q-28 432 -12 418", fill:"#fff", stroke:"#7a3b2b", "stroke-width":3.5, "stroke-linecap":"round"}, g);
+  // brazo que escribe
+  P.upO = el("line", {stroke:SHIRT_D, "stroke-width":36, "stroke-linecap":"round"}, g);
+  P.foreO = el("line", {stroke:SHIRT_D, "stroke-width":32, "stroke-linecap":"round"}, g);
+  P.up = el("line", {stroke:SHIRT, "stroke-width":29, "stroke-linecap":"round"}, g);
+  P.fore = el("line", {stroke:SHIRT, "stroke-width":25, "stroke-linecap":"round"}, g);
+  P.cuff = el("circle", {r:12, fill:"#f6f7f9"}, g);
+  P.pencil = el("line", {stroke:"#f2b705", "stroke-width":8, "stroke-linecap":"round"}, g);
+  P.tipp = el("circle", {r:3.5, fill:"#333"}, g);
+  P.hand = el("circle", {r:15, fill:SKIN, stroke:SKIN_D, "stroke-width":2}, g);
+  P.thumb = el("ellipse", {rx:8, ry:5, fill:SKIN, stroke:SKIN_D, "stroke-width":2}, g);
+  P.dedos = [0, 1, 2, 3].map(() => el("ellipse", {rx:9, ry:4.5, fill:SKIN, stroke:SKIN_D, "stroke-width":2}, g));
 }
-const SH = {x:-70, y:494}, L1 = 175, L2 = 165, REPOSO = 1430;
+const SH = {x:-50, y:496}, L1 = 175, L2 = 165, REPOSO = 1430;
 let cx = REPOSO, paso = 0;
 function pose(tip, escribiendo){
   P.root.setAttribute("transform", `translate(${cx},0)`);
   const sw = Math.sin(paso) * 10;
   P.legL.setAttribute("transform", `rotate(${sw} 20 705)`); P.legR.setAttribute("transform", `rotate(${-sw} -20 705)`);
-  const hx = escribiendo ? tip.x - cx + 20 : -86, hy = escribiendo ? tip.y + 26 : 684;
+  const hx = escribiendo ? tip.x - cx + 20 : -62, hy = escribiendo ? tip.y + 26 : 684;
   const dx = hx - SH.x, dy = hy - SH.y;
   const d = Math.min(Math.max(Math.hypot(dx, dy), Math.abs(L1 - L2) + 2), L1 + L2 - 2);
   const a = Math.atan2(dy, dx), th = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
@@ -375,7 +395,7 @@ function pose(tip, escribiendo){
   const wx = fx - ux / ul * 20, wy = fy - uy / ul * 20; // muñeca
   set(P.foreO, {x1:ex, y1:ey, x2:wx, y2:wy}); set(P.fore, {x1:ex, y1:ey, x2:wx, y2:wy});
   set(P.cuff, {cx:wx, cy:wy});
-  set(P.hand, {cx:fx, cy:fy}); set(P.thumb, {cx:fx - uy / ul * 12, cy:fy + ux / ul * 12});
+  set(P.hand, {cx:fx, cy:fy}); set(P.thumb, {cx:fx - uy / ul * 10, cy:fy + ux / ul * 10});
   const tx = escribiendo ? fx - 20 : fx - 6, ty = escribiendo ? fy - 26 : fy + 30;
   set(P.pencil, {x1:fx, y1:fy, x2:tx, y2:ty}); set(P.tipp, {cx:tx, cy:ty});
   // dedos: apuntan hacia donde va el lápiz, abiertos en abanico
@@ -431,11 +451,28 @@ function cargarVoces(){
 }
 function vozEs(){ return voces.find(v => v.name === vozElegida) || voces[0] || null; }
 if (hayVoz){ cargarVoces(); try { speechSynthesis.onvoiceschanged = cargarVoces; } catch (e) {} setTimeout(cargarVoces, 800); }
-function hablar(texto){
+const VOZ_API = "https://blissful-zinnia-109007.hostingersite.com/webhook/voz";
+let audioProfe = null, turnoVoz = 0;
+/* Callar: detiene la voz del profe y la del celular */
+function callar(){ turnoVoz++; if (audioProfe){ try { audioProfe.pause(); } catch (e) {} audioProfe = null; } try { speechSynthesis.cancel(); } catch (e) {} }
+/* Voz del celular: solo si falla la voz del profe */
+function vozCelular(texto){
   if (!hayVoz) return;
-  try { speechSynthesis.cancel(); } catch (e) {}
-  if (!vozOn || !texto) return;
   try { const u = new SpeechSynthesisUtterance(texto); const v = vozEs(); if (v) u.voice = v; u.lang = v ? v.lang : "es-CO"; u.rate = .95; if (!HOMBRES.test(v ? v.name : "")) u.pitch = .8; speechSynthesis.speak(u); } catch (e) {}
+}
+/* Hablar con la voz del Profe Alirio (HeyGen); el audio de cada texto se genera una sola vez y queda guardado */
+async function hablar(texto){
+  callar();
+  if (!vozOn || !texto) return;
+  const t = turnoVoz;
+  try {
+    const r = await fetch(VOZ_API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ texto, fijo: true }) });
+    const j = await r.json();
+    if (t !== turnoVoz) return;
+    if (!j.ok || !j.url) throw new Error("sin audio");
+    audioProfe = new Audio(j.url);
+    await audioProfe.play();
+  } catch (e) { if (t === turnoVoz) vozCelular(texto); }
 }
 function ajustarSubrayado(){ try { const w = $("titulo").getComputedTextLength(); $("subraya").setAttribute("x2", 80 + Math.min(w, 1200)); } catch (e) {} }
 function mostrar(n){
@@ -458,7 +495,7 @@ $("verResp").onclick = () => {
 };
 $("voz").onclick = () => {
   vozOn = !vozOn; $("voz").setAttribute("aria-pressed", vozOn); $("voz").textContent = vozOn ? "🔊 Voz activada" : "🔇 Voz apagada";
-  if (!vozOn){ try { speechSynthesis.cancel(); } catch (e) {} }
+  if (!vozOn){ callar(); }
 };
 if (!hayVoz){ $("voz").hidden = true; $("repetir").hidden = true; }
 document.addEventListener("keydown", e => {
@@ -482,7 +519,7 @@ const SALON = /[?&]salon\b/.test(location.search);
 if (SALON){
   document.body.classList.add("salon");
   document.querySelectorAll(".volver").forEach(x => x.href = "index.html#salon");
-  $("detener").onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} if (k >= 0 && $("inicio").hidden){ const lam = LAMINAS[k];
+  $("detener").onclick = () => { callar(); if (k >= 0 && $("inicio").hidden){ const lam = LAMINAS[k];
       if ($("verResp").disabled && lam.resp) mostrarLamina({titulo:lam.titulo, pag:lam.pag, base:[...(lam.base || []), ...lam.items], items:lam.resp}, false); else mostrarLamina(k, false); } };
   $("repetirLam").onclick = () => { if ($("inicio").hidden) mostrar(k); };
   $("verTexto").onclick = () => { const on = document.body.classList.toggle("texto"); $("verTexto").setAttribute("aria-pressed", on); };
@@ -492,7 +529,7 @@ if (SALON){
     if (e.key === " " && $("inicio").hidden){ e.preventDefault(); $("detener").click(); }
   });
 }
-if (!SALON) $("detener").onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} if ($("inicio").hidden){ const lam = LAMINAS[k];
+if (!SALON) $("detener").onclick = () => { callar(); if ($("inicio").hidden){ const lam = LAMINAS[k];
   if ($("verResp").disabled && lam.resp) mostrarLamina({titulo:lam.titulo, pag:lam.pag, base:[...(lam.base || []), ...lam.items], items:lam.resp}, false); else mostrarLamina(k, false); } };
 /* Primer cuadro: la portada dibujada y el profe en reposo, listo para empezar */
 dibujarProfe(); mostrarLamina(0, false); ajustarSubrayado();
