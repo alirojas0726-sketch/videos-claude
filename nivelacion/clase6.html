@@ -451,7 +451,7 @@ function cargarVoces(){
 }
 function vozEs(){ return voces.find(v => v.name === vozElegida) || voces[0] || null; }
 if (hayVoz){ cargarVoces(); try { speechSynthesis.onvoiceschanged = cargarVoces; } catch (e) {} setTimeout(cargarVoces, 800); }
-const VOZ_API = "https://blissful-zinnia-109007.hostingersite.com/webhook/voz";
+const VOZ_API = "https://script.google.com/macros/s/AKfycbxHwLsI7HAnhFcy30pd8auyb3gX7TtEBJG4gexARnGeIKNR700Kho6JQmIXNPijF1i0OQ/exec";
 let audioProfe = null, turnoVoz = 0;
 /* Callar: detiene la voz del profe y la del celular */
 function callar(){ turnoVoz++; if (audioProfe){ try { audioProfe.pause(); } catch (e) {} audioProfe = null; } try { speechSynthesis.cancel(); } catch (e) {} }

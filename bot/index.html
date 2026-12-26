@@ -11,48 +11,21 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://cdn.jsdelivr.net/npm/normalize.css@8.0.1/normalize.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/markdown-it@14.1.0/dist/markdown-it.min.js"></script>
+<script src="dibujos.js"></script>
 <style>
-html,body,#n8n-chat{height:100%;margin:0}
-:root{--chat--header--padding:10px 14px;--chat--heading--font-size:1.25em;--chat--subtitle--line-height:1.3}
-.chat-header{padding:10px 14px!important;min-height:0!important}
-.chat-header h1{font-size:1.25em!important;line-height:1.2!important;margin:0!important}
-.chat-header p{font-size:.8em!important;margin:2px 0 0 0!important}
-.chat-message img{max-width:100%!important;height:auto!important}
 #vozTg{position:fixed;top:12px;right:12px;z-index:9999;padding:7px 12px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:#1b3a7a;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
 #vozTg.off{background:#555}
 </style>
 </head>
 <body>
-<div id="n8n-chat"></div>
-<script type="module">
-import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
-createChat({
-  mode: 'fullscreen',
-  webhookUrl: 'https://blissful-zinnia-109007.hostingersite.com/webhook/1b600a98-3f8e-4bbe-b31e-0543e9cadc1b/chat',
-  showWelcomeScreen: false,
-  loadPreviousSession: false,
-  metadata: { bot: 'ea' },
-  allowFileUploads: false,
-  allowedFilesMimeTypes: '',
-  i18n: { en: { inputPlaceholder: 'Escribe aquí…', subtitle: 'Estudiantes y acudientes', title: 'Asistente del Profe Alirio' } },
-  initialMessages: ['👋 Hola, soy el asistente del **Profe Alirio**.  \n\n¿Quién eres? Escribe el número:  \n\n**1.** Estudiante  \n**2.** Acudiente'],
-  enableStreaming: false,
-});
-// Si el bot manda el calendario, se abre de una vez.
-const vistos = new WeakSet();
-new MutationObserver(() => {
-  document.querySelectorAll('.chat-message-from-bot a[href*="calendario-2027"]').forEach(a => {
-    if (vistos.has(a)) return; vistos.add(a);
-    setTimeout(() => { location.href = a.href; }, 600);
-  });
-}).observe(document.body, { childList: true, subtree: true });
-
+<div id="chat"></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbxHwLsI7HAnhFcy30pd8auyb3gX7TtEBJG4gexARnGeIKNR700Kho6JQmIXNPijF1i0OQ/exec';
 // Tutor con la voz del Profe: cada respuesta del tutor suena sola. El botón de arriba apaga o prende la voz.
 function paraLeer(el) {
   const c = el.cloneNode(true);
-  c.querySelectorAll('img').forEach(x => x.remove());
+  c.querySelectorAll('img,svg').forEach(x => x.remove());
   let t = c.innerText.replace(/Escribe 0 para salir del tutor\.?/i, '');
   t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, ' ')
     .replace(/sen⁻¹/g, 'seno inverso de ').replace(/cos⁻¹/g, 'coseno inverso de ').replace(/tan⁻¹/g, 'tangente inversa de ')
@@ -63,7 +36,7 @@ function paraLeer(el) {
     .replace(/(\d)\s*\/\s*(\d)/g, '$1 sobre $2').replace(/→/g, ', entonces ').replace(/°/g, ' grados').replace(/y′/g, 'y prima');
   return t.replace(/\s+/g, ' ').trim();
 }
-const VOZ_API = 'https://blissful-zinnia-109007.hostingersite.com/webhook/voz';
+const VOZ_API = API;
 let vozOn = true; try { vozOn = localStorage.getItem('vozProfe') !== 'no'; } catch (e) {}
 let audio = null, turno = 0;
 function callar() { turno++; if (audio) { try { audio.pause(); } catch (e) {} audio = null; } }
@@ -83,14 +56,17 @@ async function hablar(msg) {
     audio = new Audio(j.url); await audio.play();
   } catch (e) {}
 }
-const oidos = new WeakSet();
-new MutationObserver(() => {
-  const nuevos = [...document.querySelectorAll('.chat-message-from-bot')].filter(m => !oidos.has(m) && (m.innerText || '').trim());
-  nuevos.forEach(m => oidos.add(m));
-  const m = nuevos.reverse().find(m => /salir del tutor/i.test(m.innerText) && m.innerText.length >= 80);
-  if (m) setTimeout(() => hablar(m), 150);
-}).observe(document.body, { childList: true, subtree: true });
-
+// Cada respuesta del bot: si trae el calendario, se abre de una vez; si es del tutor, suena con la voz del Profe.
+window.BOT = {
+  api: API, bot: 'ea', titulo: 'Asistente del Profe Alirio', subtitulo: 'Estudiantes y acudientes',
+  bienvenida: '👋 Hola, soy el asistente del **Profe Alirio**.  \n\n¿Quién eres? Escribe el número:  \n\n**1.** Estudiante  \n**2.** Acudiente',
+  alResponder(m) {
+    const a = m.querySelector('a[href*="calendario-2027"]');
+    if (a) setTimeout(() => { location.href = a.href; }, 600);
+    if (/salir del tutor/i.test(m.innerText) && m.innerText.length >= 80) setTimeout(() => hablar(m), 150);
+  }
+};
 </script>
+<script src="chat.js"></script>
 </body>
 </html>
